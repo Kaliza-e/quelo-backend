@@ -12,13 +12,12 @@ public class UserController {
     private UserService userService;
 
     @PostMapping("/register")
-    public User registerUser(@RequestBody User user){
+    public User registerUser(@RequestBody User user) {
         return userService.registerUser(user);
     }
 
     @GetMapping("/{email}")
-    public User findByEmail(@PathVariable String email){
+    public User findByEmail(@PathVariable String email) {
         return userService.findByEmail(email);
     }
-
 }
