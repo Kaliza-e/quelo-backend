@@ -1,6 +1,11 @@
 package com.example.movia_backend.repository;
 
+import com.example.movia_backend.models.UserModel;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public class UserRepository extends JpaRepository<User,Integer> {
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<UserModel,Long> {
+    Optional<UserModel> findByEmail(String email);
+
 }
