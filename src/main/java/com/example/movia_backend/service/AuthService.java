@@ -1,0 +1,38 @@
+package com.example.movia_backend.service;
+
+import com.example.movia_backend.dto.LoginRequest;
+import com.example.movia_backend.dto.LoginResponse;
+import com.example.movia_backend.models.User;
+import com.example.movia_backend.repository.UserRepository;
+import com.example.movia_backend.security.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AuthService {
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private JwtUtil jwtUtil=new JwtUtil();
+
+    public LoginResponse login(LoginRequest loginRequest){
+        User user=userRepository.findByEmail(loginRequest.getEmail())
+                .orElseThrow(()->new RuntimeException("User not found"));
+
+        boolean matches=passwordEncoder.matches(
+                loginRequest.getPassword(),
+                user.getPassword()
+        );
+
+      if(!matches){
+          throw new RuntimeException("Wrong password");
+      }
+      String token=jwtUtil.generateToken(user.getEmail());
+      return new LoginResponse(token);
+
+    }
+}
