@@ -6,9 +6,10 @@ import com.example.movia_backend.models.Ticket;
 import com.example.movia_backend.models.User;
 
 import com.example.movia_backend.repository.ScheduleRepository;
-import com.example.movia_backend.repositories.TicketRepository;
+import com.example.movia_backend.repository.TicketRepository;
 import com.example.movia_backend.repository.UserRepository;
 
+import com.example.movia_backend.service.SmsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,9 @@ import java.util.List;
 
 @Service
 public class TicketService {
+
+    @Autowired
+    private SmsService smsService;
 
     @Autowired
     private TicketRepository ticketRepository;
