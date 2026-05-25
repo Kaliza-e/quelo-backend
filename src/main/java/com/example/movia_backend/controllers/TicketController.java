@@ -2,7 +2,7 @@ package com.example.movia_backend.controllers;
 
 import com.example.movia_backend.dto.BookingRequest;
 import com.example.movia_backend.models.Ticket;
-import com.example.movia_backend.services.TicketService;
+import com.example.movia_backend.service.TicketService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
