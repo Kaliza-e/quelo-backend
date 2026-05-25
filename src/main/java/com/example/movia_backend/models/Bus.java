@@ -10,27 +10,31 @@ public class Bus {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
     private String plateNumber;
 
     private Integer capacity;
 
-    private String driverName;
-
     private String status;
+
+    @ManyToOne
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
 
     public Bus() {
     }
 
-    public Bus(Long id, String plateNumber,
+    public Bus(Long id,
+               String plateNumber,
                Integer capacity,
-               String driverName,
-               String status) {
+               String status,
+               Driver driver) {
 
         this.id = id;
         this.plateNumber = plateNumber;
         this.capacity = capacity;
-        this.driverName = driverName;
         this.status = status;
+        this.driver = driver;
     }
 
     public Long getId() {
@@ -53,19 +57,15 @@ public class Bus {
         this.capacity = capacity;
     }
 
-    public String getDriverName() {
-        return driverName;
-    }
-
-    public void setDriverName(String driverName) {
-        this.driverName = driverName;
-    }
-
     public String getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
+    public Driver getDriver() {
+        return driver;
+    }
+
+    public void setDriver(Driver driver) {
+        this.driver = driver;
     }
 }

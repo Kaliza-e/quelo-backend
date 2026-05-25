@@ -58,9 +58,12 @@ public class TicketService {
         ticket.setPassenger(passenger);
         ticket.setSchedule(schedule);
         ticket.setSeatNumber(request.getSeatNumber());
-        ticket.setStatus("BOOKED");
         ticket.setBookingTime(LocalDateTime.now());
+        ticket.setAmountPaid(
+                schedule.getRoute().getPrice()
+        );
 
+        ticket.setBookingStatus("CONFIRMED");
         return ticketRepository.save(ticket);
     }
 

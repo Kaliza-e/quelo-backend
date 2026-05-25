@@ -3,6 +3,7 @@ package com.example.movia_backend.models;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "tickets")
@@ -12,14 +13,18 @@ public class Ticket {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String ticketCode;
+
     private Integer seatNumber;
 
-    private String status;
+    private Double amountPaid;
+
+    private String bookingStatus;
 
     private LocalDateTime bookingTime;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "passenger_id")
     private User passenger;
 
     @ManyToOne
@@ -27,25 +32,20 @@ public class Ticket {
     private Schedule schedule;
 
     public Ticket() {
-    }
 
-    public Ticket(Long id,
-                  Integer seatNumber,
-                  String status,
-                  LocalDateTime bookingTime,
-                  User passenger,
-                  Schedule schedule) {
-
-        this.id = id;
-        this.seatNumber = seatNumber;
-        this.status = status;
-        this.bookingTime = bookingTime;
-        this.passenger = passenger;
-        this.schedule = schedule;
+        this.ticketCode =
+                UUID.randomUUID()
+                        .toString()
+                        .substring(0, 8)
+                        .toUpperCase();
     }
 
     public Long getId() {
         return id;
+    }
+
+    public String getTicketCode() {
+        return ticketCode;
     }
 
     public Integer getSeatNumber() {
@@ -56,19 +56,31 @@ public class Ticket {
         this.seatNumber = seatNumber;
     }
 
-    public String getStatus() {
-        return status;
+    public Double getAmountPaid() {
+        return amountPaid;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
+    public void setAmountPaid(Double amountPaid) {
+        this.amountPaid = amountPaid;
+    }
+
+    public String getBookingStatus() {
+        return bookingStatus;
+    }
+
+    public void setBookingStatus(
+            String bookingStatus) {
+
+        this.bookingStatus = bookingStatus;
     }
 
     public LocalDateTime getBookingTime() {
         return bookingTime;
     }
 
-    public void setBookingTime(LocalDateTime bookingTime) {
+    public void setBookingTime(
+            LocalDateTime bookingTime) {
+
         this.bookingTime = bookingTime;
     }
 

@@ -10,51 +10,69 @@ public class Route {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String startLocation;
+    private String departureLocation;
 
-    private String endLocation;
+    private String destinationLocation;
 
     private Double distanceKm;
+
+    private Double price;
+
+    private Integer estimatedDurationMinutes;
 
     public Route() {
     }
 
     public Route(Long id,
-                 String startLocation,
-                 String endLocation,
-                 Double distanceKm) {
+                 String departureLocation,
+                 String destinationLocation,
+                 Double distanceKm,
+                 Double price,
+                 Integer estimatedDurationMinutes) {
 
         this.id = id;
-        this.startLocation = startLocation;
-        this.endLocation = endLocation;
+        this.departureLocation = departureLocation;
+        this.destinationLocation = destinationLocation;
         this.distanceKm = distanceKm;
+        this.price = price;
+        this.estimatedDurationMinutes =
+                estimatedDurationMinutes;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getStartLocation() {
-        return startLocation;
+    public String getDepartureLocation() {
+        return departureLocation;
     }
 
-    public void setStartLocation(String startLocation) {
-        this.startLocation = startLocation;
+    public void setDepartureLocation(
+            String departureLocation) {
+
+        this.departureLocation = departureLocation;
     }
 
-    public String getEndLocation() {
-        return endLocation;
+    public String getDestinationLocation() {
+        return destinationLocation;
     }
 
-    public void setEndLocation(String endLocation) {
-        this.endLocation = endLocation;
+    public void setDestinationLocation(
+            String destinationLocation) {
+
+        this.destinationLocation =
+                destinationLocation;
     }
 
     public Double getDistanceKm() {
         return distanceKm;
     }
 
-    public void setDistanceKm(Double distanceKm) {
-        this.distanceKm = distanceKm;
+    public Double getPrice() {
+        return price;
+    }
+
+    public Integer getEstimatedDurationMinutes() {
+        return estimatedDurationMinutes;
     }
 }

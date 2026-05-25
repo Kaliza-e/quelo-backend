@@ -1,4 +1,4 @@
-package com.example.movia_backend.repositories;
+package com.example.movia_backend.repository;
 
 import com.example.movia_backend.models.Ticket;
 import com.example.movia_backend.models.Schedule;
@@ -12,7 +12,7 @@ public interface TicketRepository
 
     List<Ticket> findBySchedule(Schedule schedule);
 
-    Integer countBySchedule(Schedule schedule);
+    Integer countByScheduleId(Long scheduleId);
 
     List<Ticket> findByPassengerId(Long passengerId);
 }
