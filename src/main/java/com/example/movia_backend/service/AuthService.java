@@ -2,6 +2,7 @@ package com.example.movia_backend.service;
 
 import com.example.movia_backend.dto.LoginRequest;
 import com.example.movia_backend.dto.LoginResponse;
+import com.example.movia_backend.models.Role;
 import com.example.movia_backend.models.User;
 import com.example.movia_backend.repository.UserRepository;
 import com.example.movia_backend.security.JwtUtil;
@@ -27,6 +28,7 @@ public class AuthService {
                 loginRequest.getPassword(),
                 user.getPassword()
         );
+        user.setRole(Role.PASSENGER);
 
       if(!matches){
           throw new RuntimeException("Wrong password");

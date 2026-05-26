@@ -14,13 +14,8 @@ public class PaymentController {
     @Autowired
     private PaymentService paymentService;
 
-    @PostMapping
-    public Payment makePayment(
-            @RequestBody PaymentRequest request
-    ) {
-
-        return paymentService.processPayment(
-                request
-        );
+    @PostMapping("/pay")
+    public Payment makePayment(@RequestBody PaymentRequest request) {
+        return paymentService.makePayment(request);
     }
 }

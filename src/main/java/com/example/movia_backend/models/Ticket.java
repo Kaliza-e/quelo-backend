@@ -6,7 +6,14 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "tickets")
+@Table(
+        name = "tickets",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        columnNames = {"schedule_id", "seat_number"}
+                )
+        }
+)
 public class Ticket {
 
     @Id
@@ -30,6 +37,7 @@ public class Ticket {
     @ManyToOne
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
+    private String qrCode;
 
     public Ticket() {
 
@@ -98,5 +106,21 @@ public class Ticket {
 
     public void setSchedule(Schedule schedule) {
         this.schedule = schedule;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setTicketCode(String ticketCode) {
+        this.ticketCode = ticketCode;
+    }
+
+    public String getQrCode() {
+        return qrCode;
+    }
+
+    public void setQrCode(String qrCode) {
+        this.qrCode = qrCode;
     }
 }

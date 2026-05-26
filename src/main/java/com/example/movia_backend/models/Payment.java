@@ -1,49 +1,35 @@
 package com.example.movia_backend.models;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
-@Table(name = "payments")
 public class Payment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String transactionCode;
-
     private Double amount;
 
-    private String paymentMethod;
+    private String method; // MTN, AIRTEL, CARD (simulated)
 
-    private String status;
+    private String status; // PENDING, PAID, FAILED
 
     private LocalDateTime paymentTime;
 
+    @OneToOne
+    private Ticket ticket;
+
     @ManyToOne
-    @JoinColumn(name = "passenger_id")
     private User passenger;
-
-    public Payment() {
-
-        this.transactionCode =
-                UUID.randomUUID()
-                        .toString()
-                        .substring(0, 10)
-                        .toUpperCase();
-
-        this.paymentTime = LocalDateTime.now();
-    }
 
     public Long getId() {
         return id;
     }
 
-    public String getTransactionCode() {
-        return transactionCode;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Double getAmount() {
@@ -54,14 +40,12 @@ public class Payment {
         this.amount = amount;
     }
 
-    public String getPaymentMethod() {
-        return paymentMethod;
+    public String getMethod() {
+        return method;
     }
 
-    public void setPaymentMethod(
-            String paymentMethod) {
-
-        this.paymentMethod = paymentMethod;
+    public void setMethod(String method) {
+        this.method = method;
     }
 
     public String getStatus() {
@@ -74,6 +58,18 @@ public class Payment {
 
     public LocalDateTime getPaymentTime() {
         return paymentTime;
+    }
+
+    public void setPaymentTime(LocalDateTime paymentTime) {
+        this.paymentTime = paymentTime;
+    }
+
+    public Ticket getTicket() {
+        return ticket;
+    }
+
+    public void setTicket(Ticket ticket) {
+        this.ticket = ticket;
     }
 
     public User getPassenger() {

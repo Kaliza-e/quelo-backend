@@ -1,14 +1,13 @@
 package com.example.movia_backend.service;
 
 import com.example.movia_backend.dto.PaymentRequest;
-import com.example.movia_backend.models.Payment;
-import com.example.movia_backend.models.User;
-
-import com.example.movia_backend.repository.PaymentRepository;
-import com.example.movia_backend.repository.UserRepository;
+import com.example.movia_backend.models.*;
+import com.example.movia_backend.repository.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 @Service
 public class PaymentService {
@@ -17,36 +16,33 @@ public class PaymentService {
     private PaymentRepository paymentRepository;
 
     @Autowired
-    private UserRepository userRepository;
+    private TicketRepository ticketRepository;
 
-    public Payment processPayment(
-            PaymentRequest request
-    ) {
+    public Payment makePayment(PaymentRequest request) {
 
-        User passenger = userRepository.findById(
-                request.getPassengerId()
-        ).orElseThrow(() ->
-                new RuntimeException(
-                        "Passenger not found"
-                )
-        );
+        Ticket ticket = ticketRepository.findById(request.getTicketId())
+                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+
+        // 🚨 Check if already paid
+        if ("PAID".equals(ticket.getBookingStatus())) {
+            throw new RuntimeException("Ticket already paid");
+        }
 
         Payment payment = new Payment();
 
-        payment.setPassenger(passenger);
+        payment.setTicket(ticket);
+        payment.setPassenger(ticket.getPassenger());
+        payment.setAmount(ticket.getAmountPaid());
+        payment.setMethod(request.getMethod());
+        payment.setStatus("PAID"); // simulate success
+        payment.setPaymentTime(LocalDateTime.now());
 
-        payment.setAmount(request.getAmount());
+        Payment savedPayment = paymentRepository.save(payment);
 
-        payment.setPaymentMethod(
-                request.getPaymentMethod()
-        );
+        // 🚍 Update ticket status
+        ticket.setBookingStatus("PAID");
+        ticketRepository.save(ticket);
 
-        /*
-            SIMULATED PAYMENT SUCCESS
-         */
-
-        payment.setStatus("SUCCESS");
-
-        return paymentRepository.save(payment);
+        return savedPayment;
     }
 }

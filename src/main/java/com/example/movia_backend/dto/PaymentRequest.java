@@ -2,24 +2,22 @@ package com.example.movia_backend.dto;
 
 public class PaymentRequest {
 
-    private Long passengerId;
+    private Long ticketId;
+    private String method;
 
-    private Double amount;
-
-    private String paymentMethod;
-
-    public PaymentRequest() {
+    public Long getTicketId() {
+        return ticketId;
     }
 
-    public Long getPassengerId() {
-        return passengerId;
+    public void setTicketId(Long ticketId) {
+        this.ticketId = ticketId;
     }
 
-    public Double getAmount() {
-        return amount;
+    public String getMethod() {
+        return method;
     }
 
-    public String getPaymentMethod() {
-        return paymentMethod;
+    public void setMethod(String method) {
+        this.method = method;
     }
 }

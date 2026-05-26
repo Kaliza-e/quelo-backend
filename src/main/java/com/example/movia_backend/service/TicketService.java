@@ -32,117 +32,44 @@ public class TicketService {
 
     public Ticket bookTicket(BookingRequest request) {
 
-        // FIND PASSENGER
-        User passenger = userRepository.findById(
-                request.getPassengerId()
-        ).orElseThrow(() ->
-                new RuntimeException(
-                        "Passenger not found"
-                )
-        );
+        User passenger = userRepository.findById(request.getPassengerId())
+                .orElseThrow(() -> new RuntimeException("Passenger not found"));
 
-        // FIND SCHEDULE
-        Schedule schedule = scheduleRepository.findById(
-                request.getScheduleId()
-        ).orElseThrow(() ->
-                new RuntimeException(
-                        "Schedule not found"
-                )
-        );
+        Schedule schedule = scheduleRepository.findById(request.getScheduleId())
+                .orElseThrow(() -> new RuntimeException("Schedule not found"));
 
-        // COUNT BOOKED SEATS
-        Integer bookedSeats =
-                ticketRepository.countByScheduleId(schedule.getId());
+        // 🚨 STEP 1: Check seat already taken
+        boolean seatTaken = ticketRepository
+                .existsByScheduleAndSeatNumber(schedule, request.getSeatNumber());
 
-
-        // GET BUS CAPACITY
-        Integer busCapacity =
-                schedule.getBus().getCapacity();
-
-        // CHECK IF FULL
-        if (bookedSeats >= busCapacity) {
-
-            throw new RuntimeException(
-                    "Bus is fully booked"
-            );
+        if (seatTaken) {
+            throw new RuntimeException("Seat already booked. Please choose another seat.");
         }
 
-        // CREATE TICKET
+        // 🚨 STEP 2: Check bus capacity
+        Integer bookedSeats = ticketRepository.countBySchedule(schedule);
+        Integer busCapacity = schedule.getBus().getCapacity();
+
+        if (bookedSeats >= busCapacity) {
+            throw new RuntimeException("Bus is fully booked");
+        }
+
+        // 🚍 CREATE TICKET
         Ticket ticket = new Ticket();
 
         ticket.setPassenger(passenger);
-
         ticket.setSchedule(schedule);
+        ticket.setSeatNumber(request.getSeatNumber());
+        ticket.setBookingTime(LocalDateTime.now());
+        ticket.setAmountPaid(schedule.getRoute().getPrice());
+        ticket.setBookingStatus("CONFIRMED");
 
-        ticket.setSeatNumber(
-                request.getSeatNumber()
-        );
+        Ticket savedTicket = ticketRepository.save(ticket);
 
-        ticket.setBookingTime(
-                LocalDateTime.now()
-        );
-
-        // PRICE FROM ROUTE
-        ticket.setAmountPaid(
-                schedule.getRoute().getPrice()
-        );
-
-        ticket.setBookingStatus(
-                "CONFIRMED"
-        );
-
-        // SAVE TICKET
-        Ticket savedTicket =
-                ticketRepository.save(ticket);
-
-        // SMS MESSAGE
-        String message =
-
-                "MOVIA TICKET CONFIRMED\n\n"
-
-                        + "Ticket Code: "
-                        + savedTicket.getTicketCode()
-                        + "\n\n"
-
-                        + "Route: "
-                        + schedule.getRoute()
-                        .getDepartureLocation()
-                        + " → "
-                        + schedule.getRoute()
-                        .getDestinationLocation()
-                        + "\n"
-
-                        + "Bus: "
-                        + schedule.getBus()
-                        .getPlateNumber()
-                        + "\n"
-
-                        + "Driver: "
-                        + schedule.getBus()
-                        .getDriver()
-                        .getFirstName()
-                        + " "
-                        + schedule.getBus()
-                        .getDriver()
-                        .getLastName()
-                        + "\n"
-
-                        + "Seat Number: "
-                        + savedTicket.getSeatNumber()
-                        + "\n"
-
-                        + "Departure Time: "
-                        + schedule.getDepartureTime()
-                        + "\n"
-
-                        + "Amount Paid: "
-                        + savedTicket.getAmountPaid()
-                        + " RWF";
-
-        // SEND SMS
+        // 📩 SEND SMS (you already have this service)
         smsService.sendSms(
                 passenger.getPhoneNumber(),
-                message
+                "Ticket confirmed! Seat: " + request.getSeatNumber()
         );
 
         return savedTicket;
@@ -156,4 +83,12 @@ public class TicketService {
                 passengerId
         );
     }
+    Ticket savedTicket = ticketRepository.save(ticket);
+
+    // generate QR
+    String qrData = "TICKET:" + savedTicket.getId();
+    String qrCode = qrService.generateQR(qrData);
+
+    savedTicket.setQrCode(qrCode);
+    ticketRepository.save(savedTicket);
 }
