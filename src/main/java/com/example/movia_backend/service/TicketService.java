@@ -4,7 +4,6 @@ import com.example.movia_backend.dto.BookingRequest;
 import com.example.movia_backend.models.Schedule;
 import com.example.movia_backend.models.Ticket;
 import com.example.movia_backend.models.User;
-
 import com.example.movia_backend.repository.ScheduleRepository;
 import com.example.movia_backend.repository.TicketRepository;
 import com.example.movia_backend.repository.UserRepository;
@@ -20,6 +19,9 @@ public class TicketService {
 
     @Autowired
     private SmsService smsService;
+
+    @Autowired
+    private QRService qrService;
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -38,38 +40,67 @@ public class TicketService {
         Schedule schedule = scheduleRepository.findById(request.getScheduleId())
                 .orElseThrow(() -> new RuntimeException("Schedule not found"));
 
-        // 🚨 STEP 1: Check seat already taken
+        // CHECK IF SEAT IS ALREADY TAKEN
         boolean seatTaken = ticketRepository
-                .existsByScheduleAndSeatNumber(schedule, request.getSeatNumber());
+                .existsByScheduleAndSeatNumber(
+                        schedule,
+                        request.getSeatNumber()
+                );
 
         if (seatTaken) {
-            throw new RuntimeException("Seat already booked. Please choose another seat.");
+            throw new RuntimeException(
+                    "Seat already booked"
+            );
         }
 
-        // 🚨 STEP 2: Check bus capacity
-        Integer bookedSeats = ticketRepository.countBySchedule(schedule);
-        Integer busCapacity = schedule.getBus().getCapacity();
+        // CHECK BUS CAPACITY
+        Integer bookedSeats =
+                ticketRepository.countBySchedule(schedule);
+
+        Integer busCapacity =
+                schedule.getBus().getCapacity();
 
         if (bookedSeats >= busCapacity) {
-            throw new RuntimeException("Bus is fully booked");
+            throw new RuntimeException(
+                    "Bus is fully booked"
+            );
         }
 
-        // 🚍 CREATE TICKET
+        // CREATE TICKET
         Ticket ticket = new Ticket();
 
         ticket.setPassenger(passenger);
         ticket.setSchedule(schedule);
         ticket.setSeatNumber(request.getSeatNumber());
         ticket.setBookingTime(LocalDateTime.now());
-        ticket.setAmountPaid(schedule.getRoute().getPrice());
+        ticket.setAmountPaid(
+                schedule.getRoute().getPrice()
+        );
+
         ticket.setBookingStatus("CONFIRMED");
 
-        Ticket savedTicket = ticketRepository.save(ticket);
+        // SAVE TICKET
+        Ticket savedTicket =
+                ticketRepository.save(ticket);
 
-        // 📩 SEND SMS (you already have this service)
+        // GENERATE QR CODE
+        String qrData =
+                "TICKET:" + savedTicket.getId();
+
+        String qrCode =
+                qrService.generateQR(qrData);
+
+        savedTicket.setQrCode(qrCode);
+
+        // SAVE AGAIN WITH QR
+        ticketRepository.save(savedTicket);
+
+        // SEND SMS
         smsService.sendSms(
                 passenger.getPhoneNumber(),
-                "Ticket confirmed! Seat: " + request.getSeatNumber()
+                "Ticket confirmed!\n" +
+                        "Seat: " + request.getSeatNumber() +
+                        "\nBus: " + schedule.getBus().getPlateNumber()
         );
 
         return savedTicket;
@@ -83,12 +114,4 @@ public class TicketService {
                 passengerId
         );
     }
-    Ticket savedTicket = ticketRepository.save(ticket);
-
-    // generate QR
-    String qrData = "TICKET:" + savedTicket.getId();
-    String qrCode = qrService.generateQR(qrData);
-
-    savedTicket.setQrCode(qrCode);
-    ticketRepository.save(savedTicket);
 }

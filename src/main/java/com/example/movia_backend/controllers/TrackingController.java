@@ -24,7 +24,7 @@ public class TrackingController {
     }
     @GetMapping("/bus/{busId}")
     public Tracking getBusLocation(@PathVariable Long busId) {
-        return trackingRepository.findLatestByBusId(busId);
+        return trackingRepository.findTopByBusIdOrderByTimestampDesc(busId);
     }
 
     @MessageMapping("/bus-location")

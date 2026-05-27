@@ -1,9 +1,15 @@
 package com.example.movia_backend.controllers;
 
+import com.example.movia_backend.models.Bus;
+import com.example.movia_backend.models.Route;
+import com.example.movia_backend.models.Schedule;
+import com.example.movia_backend.models.User;
 import com.example.movia_backend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin")

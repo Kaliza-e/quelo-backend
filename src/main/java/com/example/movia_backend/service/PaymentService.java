@@ -29,12 +29,11 @@ public class PaymentService {
         }
 
         Payment payment = new Payment();
-
         payment.setTicket(ticket);
         payment.setPassenger(ticket.getPassenger());
         payment.setAmount(ticket.getAmountPaid());
         payment.setMethod(request.getMethod());
-        payment.setStatus("PAID"); // simulate success
+        payment.setStatus("PAID");
         payment.setPaymentTime(LocalDateTime.now());
 
         Payment savedPayment = paymentRepository.save(payment);

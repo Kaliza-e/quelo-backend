@@ -37,6 +37,7 @@ public class Ticket {
     @ManyToOne
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
+    @Column(columnDefinition = "TEXT")
     private String qrCode;
 
     public Ticket() {

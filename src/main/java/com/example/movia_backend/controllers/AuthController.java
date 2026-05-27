@@ -2,8 +2,13 @@ package com.example.movia_backend.controllers;
 
 import com.example.movia_backend.dto.LoginRequest;
 import com.example.movia_backend.dto.LoginResponse;
+import com.example.movia_backend.models.User;
+import com.example.movia_backend.repository.UserRepository;
+import com.example.movia_backend.security.JwtUtil;
 import com.example.movia_backend.service.AuthService;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;

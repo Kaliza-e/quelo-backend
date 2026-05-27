@@ -2,39 +2,60 @@ package com.example.movia_backend.service;
 
 import com.example.movia_backend.dto.LoginRequest;
 import com.example.movia_backend.dto.LoginResponse;
-import com.example.movia_backend.models.Role;
+
 import com.example.movia_backend.models.User;
+
 import com.example.movia_backend.repository.UserRepository;
+
 import com.example.movia_backend.security.JwtUtil;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
+
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    private JwtUtil jwtUtil=new JwtUtil();
+    @Autowired
+    private JwtUtil jwtUtil;
 
-    public LoginResponse login(LoginRequest loginRequest){
-        User user=userRepository.findByEmail(loginRequest.getEmail())
-                .orElseThrow(()->new RuntimeException("User not found"));
+    public LoginResponse login(
+            LoginRequest loginRequest
+    ) {
 
-        boolean matches=passwordEncoder.matches(
+        User user = userRepository.findByEmail(
+                loginRequest.getEmail()
+        ).orElseThrow(() ->
+                new RuntimeException(
+                        "User not found"
+                )
+        );
+
+        boolean matches = passwordEncoder.matches(
                 loginRequest.getPassword(),
                 user.getPassword()
         );
-        user.setRole(Role.PASSENGER);
 
-      if(!matches){
-          throw new RuntimeException("Wrong password");
-      }
-      String token=jwtUtil.generateToken(user.getEmail());
-      return new LoginResponse(token);
+        if (!matches) {
+            throw new RuntimeException(
+                    "Wrong password"
+            );
+        }
 
+        String token = jwtUtil.generateToken(
+                user.getEmail(),
+                user.getRole().name()
+        );
+
+        return new LoginResponse(
+                token,
+                user.getRole().name()
+        );
     }
 }

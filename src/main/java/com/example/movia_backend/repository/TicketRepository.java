@@ -10,9 +10,18 @@ import java.util.List;
 public interface TicketRepository
         extends JpaRepository<Ticket, Long> {
 
+    // Find tickets for a schedule
     List<Ticket> findBySchedule(Schedule schedule);
 
-    Integer countByScheduleId(Long scheduleId);
+    // Count booked seats in a schedule
+    Integer countBySchedule(Schedule schedule);
 
+    // Find passenger tickets
     List<Ticket> findByPassengerId(Long passengerId);
+
+    // Check if seat already exists
+    boolean existsByScheduleAndSeatNumber(
+            Schedule schedule,
+            Integer seatNumber
+    );
 }
