@@ -20,49 +20,36 @@ public class SearchService {
     private TicketRepository ticketRepository;
 
     public List<RouteSearchResponse> searchRoutes(
-            String from,String to
-    ){
-        List <Schedule>schedules = scheduleRepository.
-                findByRoute_DepartureLocationAndRoute_DestinationLocation(from, to);
-        List <RouteSearchResponse>results=new ArrayList<>();
-        for(Schedule schedule:schedules){
-            Integer bookedSeats=
-                    ticketRepository.countByScheduleId(schedule.getId());
-            Integer capacity=
+            String from, String to
+    ) {
+        List<Schedule> schedules =
+                scheduleRepository.findByRoute_DepartureLocationAndRoute_DestinationLocation(from, to);
+
+        List<RouteSearchResponse> results = new ArrayList<>();
+
+        for (Schedule schedule : schedules) {
+
+            Integer bookedSeats =
+                    ticketRepository.countBySchedule(schedule);
+
+            Integer capacity =
                     schedule.getBus().getCapacity();
+
             Integer availableSeats =
                     capacity - bookedSeats;
 
             RouteSearchResponse response =
                     new RouteSearchResponse(
-
                             schedule.getId(),
-
-                            schedule.getRoute()
-                                    .getDepartureLocation(),
-
-                            schedule.getRoute()
-                                    .getDestinationLocation(),
-
-                            schedule.getRoute()
-                                    .getPrice(),
-
-                            schedule.getBus()
-                                    .getPlateNumber(),
-
-                            schedule.getBus()
-                                    .getDriver()
-                                    .getFirstName()
+                            schedule.getRoute().getDepartureLocation(),
+                            schedule.getRoute().getDestinationLocation(),
+                            schedule.getRoute().getPrice(),
+                            schedule.getBus().getPlateNumber(),
+                            schedule.getBus().getDriver().getFirstName()
                                     + " "
-                                    +
-                                    schedule.getBus()
-                                            .getDriver()
-                                            .getLastName(),
-
+                                    + schedule.getBus().getDriver().getLastName(),
                             availableSeats,
-
                             schedule.getDepartureTime(),
-
                             schedule.getArrivalTime()
                     );
 

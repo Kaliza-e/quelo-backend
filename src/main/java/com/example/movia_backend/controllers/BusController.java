@@ -2,7 +2,6 @@ package com.example.movia_backend.controllers;
 
 
 import com.example.movia_backend.models.Bus;
-import com.example.movia_backend.repository.BusRepository;
 import com.example.movia_backend.service.BusService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
