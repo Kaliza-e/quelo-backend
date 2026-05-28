@@ -8,8 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class MoviaBackendApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(MoviaBackendApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(MoviaBackendApplication.class, args);
+    }
 }

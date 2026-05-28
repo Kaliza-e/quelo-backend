@@ -1,5 +1,7 @@
 package com.example.movia_backend.dto;
 
+import com.example.movia_backend.models.Role;
+
 public class RegisterRequest {
 
     private String firstName;
@@ -7,6 +9,9 @@ public class RegisterRequest {
     private String email;
     private String password;
     private String phoneNumber;
+    private Role role;
+
+    // GETTERS AND SETTERS
 
     public String getFirstName() {
         return firstName;
@@ -47,5 +52,12 @@ public class RegisterRequest {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
-// getters & setters
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
 }

@@ -2,7 +2,9 @@ package com.example.movia_backend.repository;
 
 import com.example.movia_backend.models.Schedule;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ScheduleRepository extends JpaRepository<Schedule,Long> {
@@ -11,4 +13,24 @@ public interface ScheduleRepository extends JpaRepository<Schedule,Long> {
             String departureLocation,
             String destinationLocation
     );
+    List<Schedule> findByDepartureTimeAfter(
+            LocalDateTime time
+    );
+
+    // JPQL
+    @Query("""
+        SELECT s FROM Schedule s
+        WHERE s.bus.id = :busId
+    """)
+    List<Schedule> getBusSchedules(Long busId);
+
+    // NATIVE
+    @Query(
+            value = """
+      SELECT * FROM schedules
+      ORDER BY departure_time ASC
+      """,
+            nativeQuery = true
+    )
+    List<Schedule> getSchedulesOrdered();
 }
