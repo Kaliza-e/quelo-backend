@@ -16,9 +16,7 @@ public class ScheduleController {
     private ScheduleService scheduleService;
 
     @PostMapping
-    public Schedule createSchedule(
-            @RequestBody Schedule schedule) {
-
+    public Schedule createSchedule(@RequestBody Schedule schedule) {
         return scheduleService.saveSchedule(schedule);
     }
 

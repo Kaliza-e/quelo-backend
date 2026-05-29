@@ -3,12 +3,9 @@ package com.example.movia_backend.service;
 import com.example.movia_backend.dto.LoginRequest;
 import com.example.movia_backend.dto.LoginResponse;
 import com.example.movia_backend.dto.RegisterRequest;
-
 import com.example.movia_backend.dto.RegisterResponse;
 import com.example.movia_backend.models.User;
-
 import com.example.movia_backend.repository.UserRepository;
-
 import com.example.movia_backend.security.JwtUtil;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,13 +24,7 @@ public class AuthService {
     @Autowired
     private JwtUtil jwtUtil;
 
-    // =========================
-    // REGISTER
-
-
-    public LoginResponse login(
-            LoginRequest loginRequest
-    ) {
+    public LoginResponse login(LoginRequest loginRequest) {
 
         User user = userRepository.findByEmail(
                 loginRequest.getEmail()
@@ -45,9 +36,7 @@ public class AuthService {
         );
 
         if (!matches) {
-            throw new RuntimeException(
-                    "Wrong password"
-            );
+            throw new RuntimeException("Wrong password");
         }
 
         String token = jwtUtil.generateToken(
@@ -60,22 +49,29 @@ public class AuthService {
                 user.getRole().name()
         );
     }
+
     public RegisterResponse register(RegisterRequest request) {
 
         User user = new User();
+
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
-        user.setPhoneNumber(request.getPhoneNumber());
-        user.setRole(request.getRole());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        User saved = userRepository.save(user);
+        user.setPassword(
+                passwordEncoder.encode(
+                        request.getPassword()
+                )
+        );
+
+        user.setRole(request.getRole());
+
+        User savedUser = userRepository.save(user);
 
         return new RegisterResponse(
                 "User registered successfully",
-                saved.getEmail(),
-                saved.getRole().name()
+                savedUser.getEmail(),
+                savedUser.getRole().name()
         );
     }
 }

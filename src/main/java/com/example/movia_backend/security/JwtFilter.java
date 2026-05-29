@@ -2,7 +2,7 @@ package com.example.movia_backend.security;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
-import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -17,45 +17,83 @@ public class JwtFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
 
-    public JwtFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
+    public JwtFilter(
+            JwtUtil jwtUtil,
+            UserDetailsService userDetailsService
+    ) {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
-            throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
         String path = request.getServletPath();
 
-        // ✅ SKIP AUTH ENDPOINTS
-        if (path.startsWith("/api/auth")) {
+        // =========================
+        // SKIP AUTH ENDPOINTS
+        // =========================
+
+        if (
+                path.startsWith("/api/auth/")
+                        || path.startsWith("/swagger-ui/")
+                        || path.startsWith("/v3/api-docs")
+        ) {
+
             filterChain.doFilter(request, response);
             return;
         }
 
-        String header = request.getHeader("Authorization");
+        // =========================
+        // GET TOKEN
+        // =========================
 
-        if (header == null || !header.startsWith("Bearer ")) {
+        String header =
+                request.getHeader("Authorization");
+
+        if (
+                header == null
+                        || !header.startsWith("Bearer ")
+        ) {
+
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = header.substring(7);
-        String email = jwtUtil.extractClaims(token).getSubject();
 
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        String email =
+                jwtUtil.extractClaims(token).getSubject();
 
-            UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+        // =========================
+        // AUTHENTICATE USER
+        // =========================
+
+        if (
+                email != null
+                        && SecurityContextHolder
+                        .getContext()
+                        .getAuthentication() == null
+        ) {
+
+            UserDetails userDetails =
+                    userDetailsService
+                            .loadUserByUsername(email);
 
             UsernamePasswordAuthenticationToken auth =
                     new UsernamePasswordAuthenticationToken(
-                            userDetails, null, userDetails.getAuthorities()
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities()
                     );
 
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            SecurityContextHolder
+                    .getContext()
+                    .setAuthentication(auth);
         }
 
         filterChain.doFilter(request, response);

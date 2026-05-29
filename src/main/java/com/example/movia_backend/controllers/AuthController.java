@@ -21,7 +21,6 @@ public class AuthController {
     public RegisterResponse register(@RequestBody RegisterRequest request) {
         return authService.register(request);
     }
-
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
         return authService.login(request);

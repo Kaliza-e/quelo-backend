@@ -17,7 +17,6 @@ public class SearchController {
 
     @GetMapping
     public List<RouteSearchResponse> searchRoutes(
-
             @RequestParam String from,
             @RequestParam String to
 
