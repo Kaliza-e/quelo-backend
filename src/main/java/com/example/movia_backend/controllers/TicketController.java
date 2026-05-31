@@ -5,6 +5,7 @@ import com.example.movia_backend.models.Ticket;
 import com.example.movia_backend.service.TicketService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class TicketController {
     private TicketService ticketService;
 
     @PostMapping("/book")
+    @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
     public Ticket bookTicket(
             @RequestBody BookingRequest request
     ) {
@@ -25,6 +27,7 @@ public class TicketController {
     }
 
     @GetMapping("/passenger/{id}")
+    @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
     public List<Ticket> getPassengerTickets(
             @PathVariable Long id
     ) {

@@ -24,8 +24,13 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // 🔥 IMPORTANT FIX
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/search/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/buses").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/routes").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/schedules").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/tracking/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )

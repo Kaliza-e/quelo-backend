@@ -4,6 +4,7 @@ import com.example.movia_backend.models.Route;
 import com.example.movia_backend.service.RouteService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,6 +17,7 @@ public class RouteController {
     private RouteService routeService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Route createRoute(@RequestBody Route route) {
         return routeService.saveRoute(route);
     }
