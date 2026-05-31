@@ -37,13 +37,18 @@ public class JwtFilter extends OncePerRequestFilter {
         // =========================
         // SKIP AUTH ENDPOINTS
         // =========================
+        // Note: Public endpoints are now handled in SecurityConfig
+        // This filter only processes authenticated requests
 
         if (
                 path.startsWith("/api/auth/")
                         || path.startsWith("/swagger-ui/")
                         || path.startsWith("/v3/api-docs")
                         || path.startsWith("/api/search")
-                        || path.startsWith("/api/tracking")
+                        || (path.startsWith("/api/buses") && request.getMethod().equals("GET"))
+                        || (path.startsWith("/api/routes") && request.getMethod().equals("GET"))
+                        || (path.startsWith("/api/schedules") && request.getMethod().equals("GET"))
+                        || (path.startsWith("/api/tracking") && request.getMethod().equals("GET"))
         ) {
 
             filterChain.doFilter(request, response);

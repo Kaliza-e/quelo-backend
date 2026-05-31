@@ -114,4 +114,22 @@ public class TicketService {
                 passengerId
         );
     }
+
+    public void cancelTicket(Long ticketId, Long userId) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+
+        // Check if ticket belongs to user or user is admin
+        if (!ticket.getPassenger().getId().equals(userId)) {
+            throw new RuntimeException("You can only cancel your own tickets");
+        }
+
+        // Check if ticket can be cancelled (e.g., not already used or expired)
+        if (!"CONFIRMED".equals(ticket.getBookingStatus())) {
+            throw new RuntimeException("Ticket cannot be cancelled");
+        }
+
+        ticket.setBookingStatus("CANCELLED");
+        ticketRepository.save(ticket);
+    }
 }

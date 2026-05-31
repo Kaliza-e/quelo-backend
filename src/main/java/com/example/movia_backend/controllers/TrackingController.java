@@ -6,6 +6,7 @@ import com.example.movia_backend.repository.TrackingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class TrackingController {
     private TrackingRepository trackingRepository;
 
     @PostMapping("/update")
+    @PreAuthorize("hasRole('DRIVER')")
     public Tracking updateLocation(@RequestBody Tracking tracking) {
         tracking.setTimestamp(LocalDateTime.now());
         return trackingRepository.save(tracking);

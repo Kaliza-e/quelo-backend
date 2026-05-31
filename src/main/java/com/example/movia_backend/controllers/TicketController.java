@@ -2,10 +2,12 @@ package com.example.movia_backend.controllers;
 
 import com.example.movia_backend.dto.BookingRequest;
 import com.example.movia_backend.models.Ticket;
+import com.example.movia_backend.models.User;
 import com.example.movia_backend.service.TicketService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +27,11 @@ public class TicketController {
 
         return ticketService.bookTicket(request);
     }
+    @GetMapping("/my-tickets")
+    @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
+    public List<Ticket> getMyTickets(@AuthenticationPrincipal User user) {
+        return ticketService.getPassengerTickets(user.getId());
+    }
 
     @GetMapping("/passenger/{id}")
     @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
@@ -33,5 +40,14 @@ public class TicketController {
     ) {
 
         return ticketService.getPassengerTickets(id);
+    }
+
+    @DeleteMapping("/cancel/{ticketId}")
+    @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
+    public void cancelTicket(
+            @PathVariable Long ticketId,
+            @AuthenticationPrincipal User user
+    ) {
+        ticketService.cancelTicket(ticketId, user.getId());
     }
 }

@@ -6,6 +6,8 @@ import com.example.movia_backend.service.SearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -19,12 +21,16 @@ public class SearchController {
     public List<RouteSearchResponse> searchRoutes(
             @RequestParam String from,
             @RequestParam String to
+            @RequestParam(required = false) LocalDate date
+            @RequestParam(required=false) LocalTime time
 
     ) {
 
         return searchService.searchRoutes(
                 from,
-                to
+                to,
+                date,
+                time
         );
     }
 }
