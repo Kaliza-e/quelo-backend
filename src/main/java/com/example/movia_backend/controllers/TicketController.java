@@ -22,11 +22,11 @@ public class TicketController {
     @PostMapping("/book")
     @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
     public Ticket bookTicket(
-            @RequestBody BookingRequest request
-    ) {
+            @RequestBody BookingRequest request) {
 
         return ticketService.bookTicket(request);
     }
+
     @GetMapping("/my-tickets")
     @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
     public List<Ticket> getMyTickets(@AuthenticationPrincipal User user) {
@@ -36,9 +36,14 @@ public class TicketController {
     @GetMapping("/passenger/{id}")
     @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
     public List<Ticket> getPassengerTickets(
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
 
+        return ticketService.getPassengerTickets(id);
+    }
+
+    @GetMapping("/user/{id}")
+    @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
+    public List<Ticket> getUserTickets(@PathVariable Long id) {
         return ticketService.getPassengerTickets(id);
     }
 
@@ -46,8 +51,7 @@ public class TicketController {
     @PreAuthorize("hasAnyRole('PASSENGER', 'ADMIN')")
     public void cancelTicket(
             @PathVariable Long ticketId,
-            @AuthenticationPrincipal User user
-    ) {
+            @AuthenticationPrincipal User user) {
         ticketService.cancelTicket(ticketId, user.getId());
     }
 }

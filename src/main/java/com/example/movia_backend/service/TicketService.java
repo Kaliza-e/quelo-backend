@@ -91,8 +91,6 @@ public class TicketService {
                 qrService.generateQR(qrData);
 
         savedTicket.setQrCode(qrCode);
-
-        // SAVE AGAIN WITH QR
         ticketRepository.save(savedTicket);
 
         // SEND SMS

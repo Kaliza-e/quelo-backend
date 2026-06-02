@@ -1,5 +1,6 @@
 package com.example.movia_backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -15,8 +16,12 @@ public class User {
     private String lastName;
 
     @Column(unique = true)
+    private String username;
+
+    @Column(unique = true)
     private String email;
 
+    @JsonIgnore
     private String password;
 
     private String phoneNumber;
@@ -46,6 +51,14 @@ public class User {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getEmail() {

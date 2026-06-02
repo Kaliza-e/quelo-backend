@@ -15,63 +15,67 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthService {
 
-    @Autowired
-    private UserRepository userRepository;
+        @Autowired
+        private UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+        @Autowired
+        private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JwtUtil jwtUtil;
+        @Autowired
+        private JwtUtil jwtUtil;
 
-    public LoginResponse login(LoginRequest loginRequest) {
+        public LoginResponse login(LoginRequest loginRequest) {
 
-        User user = userRepository.findByEmail(
-                loginRequest.getEmail()
-        ).orElseThrow(() -> new RuntimeException("User not found"));
+                User user = null;
+                if (loginRequest.getUsername() != null && !loginRequest.getUsername().isBlank()) {
+                        user = userRepository.findByUsername(loginRequest.getUsername()).orElse(null);
+                }
+                if (user == null && loginRequest.getEmail() != null && !loginRequest.getEmail().isBlank()) {
+                        user = userRepository.findByEmail(loginRequest.getEmail()).orElse(null);
+                }
+                if (user == null) {
+                        throw new RuntimeException("User not found");
+                }
 
-        boolean matches = passwordEncoder.matches(
-                loginRequest.getPassword(),
-                user.getPassword()
-        );
+                boolean matches = passwordEncoder.matches(
+                                loginRequest.getPassword(),
+                                user.getPassword());
 
-        if (!matches) {
-            throw new RuntimeException("Wrong password");
+                if (!matches) {
+                        throw new RuntimeException("Wrong password");
+                }
+
+                String token = jwtUtil.generateToken(
+                                user.getEmail(),
+                                user.getRole().name());
+
+                return new LoginResponse(
+                                token,
+                                user.getRole().name(),
+                                user);
         }
 
-        String token = jwtUtil.generateToken(
-                user.getEmail(),
-                user.getRole().name()
-        );
+        public RegisterResponse register(RegisterRequest request) {
 
-        return new LoginResponse(
-                token,
-                user.getRole().name()
-        );
-    }
+                User user = new User();
 
-    public RegisterResponse register(RegisterRequest request) {
+                user.setFirstName(request.getFirstName());
+                user.setLastName(request.getLastName());
+                user.setUsername(request.getUsername());
+                user.setEmail(request.getEmail());
+                user.setPhoneNumber(request.getPhoneNumber());
 
-        User user = new User();
+                user.setPassword(
+                                passwordEncoder.encode(
+                                                request.getPassword()));
 
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setEmail(request.getEmail());
+                user.setRole(request.getRole());
 
-        user.setPassword(
-                passwordEncoder.encode(
-                        request.getPassword()
-                )
-        );
+                User savedUser = userRepository.save(user);
 
-        user.setRole(request.getRole());
-
-        User savedUser = userRepository.save(user);
-
-        return new RegisterResponse(
-                "User registered successfully",
-                savedUser.getEmail(),
-                savedUser.getRole().name()
-        );
-    }
+                return new RegisterResponse(
+                                "User registered successfully",
+                                savedUser.getEmail(),
+                                savedUser.getRole().name());
+        }
 }
