@@ -23,4 +23,24 @@ public class BusController {
     public List<Bus> getAllBuses() {
         return busService.getAllBuses();
     }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Bus updateBus(@PathVariable Long id, @RequestBody Bus bus) {
+        Bus existing = busService.getBusById(id)
+                .orElseThrow(() -> new RuntimeException("Bus not found"));
+
+        existing.setPlateNumber(bus.getPlateNumber());
+        existing.setCapacity(bus.getCapacity());
+        existing.setStatus(bus.getStatus());
+        existing.setDriver(bus.getDriver());
+
+        return busService.saveBus(existing);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void deleteBus(@PathVariable Long id) {
+        busService.deleteBus(id);
+    }
 }

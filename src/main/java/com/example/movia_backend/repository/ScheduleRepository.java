@@ -15,6 +15,8 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
         List<Schedule> findByDepartureTimeAfter(
                         LocalDateTime time);
 
+        List<Schedule> findByRoute_Id(Long routeId);
+
         // JPQL
         @Query("""
                             SELECT s FROM Schedule s
@@ -30,4 +32,7 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
                         ORDER BY departure_time ASC
                         """, nativeQuery = true)
         List<Schedule> getSchedulesOrdered();
+
+        @Query(value = "SELECT seat_number FROM tickets WHERE schedule_id = :scheduleId", nativeQuery = true)
+        List<Integer> findBookedSeatsByScheduleId(Long scheduleId);
 }

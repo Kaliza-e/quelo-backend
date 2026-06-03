@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ScheduleService {
@@ -22,4 +23,19 @@ public class ScheduleService {
         return scheduleRepository.findAll();
     }
 
+    public List<Schedule> getSchedulesByRoute(Long routeId) {
+        return scheduleRepository.findByRoute_Id(routeId);
+    }
+
+    public Optional<Schedule> getScheduleById(Long id) {
+        return scheduleRepository.findById(id);
+    }
+
+    public void deleteSchedule(Long id) {
+        scheduleRepository.deleteById(id);
+    }
+
+    public List<Integer> getBookedSeats(Long scheduleId) {
+        return scheduleRepository.findBookedSeatsByScheduleId(scheduleId);
+    }
 }

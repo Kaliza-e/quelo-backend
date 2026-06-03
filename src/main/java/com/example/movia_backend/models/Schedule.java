@@ -24,6 +24,10 @@ public class Schedule {
     @JoinColumn(name = "route_id")
     private Route route;
 
+    @ManyToOne
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
+
     public Schedule() {
     }
 
@@ -31,13 +35,15 @@ public class Schedule {
                     LocalDateTime departureTime,
                     LocalDateTime arrivalTime,
                     Bus bus,
-                    Route route) {
+                    Route route,
+                    Driver driver) {
 
         this.id = id;
         this.departureTime = departureTime;
         this.arrivalTime = arrivalTime;
         this.bus = bus;
         this.route = route;
+        this.driver = driver;
     }
 
     public Long getId() {
@@ -74,5 +80,13 @@ public class Schedule {
 
     public void setRoute(Route route) {
         this.route = route;
+    }
+
+    public Driver getDriver() {
+        return driver;
+    }
+
+    public void setDriver(Driver driver) {
+        this.driver = driver;
     }
 }

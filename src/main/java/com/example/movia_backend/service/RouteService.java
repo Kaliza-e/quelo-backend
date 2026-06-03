@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RouteService {
@@ -17,5 +18,13 @@ public class RouteService {
     }
     public List<Route> getAllRoutes() {
         return routeRepository.findAll();
+    }
+
+    public Optional<Route> getRouteById(Long id) {
+        return routeRepository.findById(id);
+    }
+
+    public void deleteRoute(Long id) {
+        routeRepository.deleteById(id);
     }
 }

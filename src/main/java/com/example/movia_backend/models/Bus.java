@@ -61,6 +61,10 @@ public class Bus {
         return status;
     }
 
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public Driver getDriver() {
         return driver;
     }
@@ -69,3 +73,4 @@ public class Bus {
         this.driver = driver;
     }
 }
+
