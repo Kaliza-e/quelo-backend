@@ -46,7 +46,10 @@ public class DriverController {
 
         return driverService.saveDriver(existing);
     }
-
+    @PostMapping("/register")
+    public Driver registerDriver(@RequestBody Driver driver) {
+        return driverService.saveDriver(driver);
+    }
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteDriver(@PathVariable Long id) {

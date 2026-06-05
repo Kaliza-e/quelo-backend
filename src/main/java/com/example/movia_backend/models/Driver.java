@@ -9,6 +9,8 @@ public class Driver  {
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     @Column(name="id")
     private Long id;
+    @Column(name = "user_id")
+    private Long userId;
     private String firstName;
     private String lastName;
 
@@ -21,12 +23,8 @@ public class Driver  {
     private String nationalId;
 
     public Driver() {}
-    public Driver(Long id,String firstName, String lastName, String phoneNumber, String licenseNumber, String nationalId) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.phoneNumber = phoneNumber;
-        this.licenseNumber = licenseNumber;
+
+    public Driver(Long id, String firstName, String lastName, String phoneNumber, String licenseNumber, String nationalId) {
 
     }
 
@@ -36,6 +34,13 @@ public class Driver  {
 
     public void setId(Long id) {
         this.id = id;
+    }
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getFirstName() {
@@ -77,4 +82,5 @@ public class Driver  {
     public void setNationalId(String nationalId) {
         this.nationalId = nationalId;
     }
+
 }
