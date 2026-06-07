@@ -18,8 +18,8 @@ public class CorsConfig {
 
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "http://localhost:5174",
-                System.getenv("FRONTEND_URL")
+                "http://localhost:5174"
+//                System.getenv("FRONTEND_URL")
         ));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
