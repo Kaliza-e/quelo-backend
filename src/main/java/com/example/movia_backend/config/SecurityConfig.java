@@ -32,6 +32,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/schedules").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/tracking/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/api/drivers/**").hasAnyRole("DRIVER", "ADMIN")
+                        .requestMatchers("/api/passengers/**").hasAnyRole("PASSENGER", "ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
