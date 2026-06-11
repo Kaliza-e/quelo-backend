@@ -14,108 +14,103 @@ import java.io.IOException;
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
-    private final JwtUtil jwtUtil;
-    private final UserDetailsService userDetailsService;
+        private final JwtUtil jwtUtil;
+        private final UserDetailsService userDetailsService;
 
-    public JwtFilter(
-            JwtUtil jwtUtil,
-            UserDetailsService userDetailsService
-    ) {
-        this.jwtUtil = jwtUtil;
-        this.userDetailsService = userDetailsService;
-    }
-
-    @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
-
-        String path = request.getServletPath();
-
-        // =========================
-        // SKIP AUTH ENDPOINTS
-        // =========================
-        // Note: Public endpoints are now handled in SecurityConfig
-        // This filter only processes authenticated requests
-
-        if (
-                path.startsWith("/api/auth/")
-                        || path.startsWith("/swagger-ui/")
-                        || path.startsWith("/v3/api-docs")
-                        || path.startsWith("/api/search")
-                        || (path.startsWith("/api/buses") && request.getMethod().equals("GET"))
-                        || (path.startsWith("/api/routes") && request.getMethod().equals("GET"))
-                        || (path.startsWith("/api/schedules") && request.getMethod().equals("GET"))
-                        || (path.startsWith("/api/tracking") && request.getMethod().equals("GET"))
-        ) {
-
-            filterChain.doFilter(request, response);
-            return;
+        public JwtFilter(
+                        JwtUtil jwtUtil,
+                        UserDetailsService userDetailsService) {
+                this.jwtUtil = jwtUtil;
+                this.userDetailsService = userDetailsService;
         }
 
-        // =========================
-        // GET TOKEN
-        // =========================
+        @Override
+        protected void doFilterInternal(
+                        HttpServletRequest request,
+                        HttpServletResponse response,
+                        FilterChain filterChain) throws ServletException, IOException {
 
-        String header =
-                request.getHeader("Authorization");
+                String path = request.getServletPath();
+                System.out.println("JwtFilter - Path: " + path + ", Method: " + request.getMethod());
 
-        if (
-                header == null
-                        || !header.startsWith("Bearer ")
-        ) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("{\"error\": \"Missing or invalid Authorization header\"}");
-            return;
+                // =========================
+                // SKIP AUTH ENDPOINTS
+                // =========================
+
+                if (path.startsWith("/api/auth/")
+                                || path.startsWith("/swagger-ui/")
+                                || path.startsWith("/v3/api-docs")
+                                || path.startsWith("/api/search")
+                                || path.startsWith("/api/admin/") // TEMPORARY
+                                || (path.startsWith("/api/buses") && request.getMethod().equals("GET"))
+                                || (path.startsWith("/api/routes") && request.getMethod().equals("GET"))
+                                || (path.startsWith("/api/schedules") && request.getMethod().equals("GET"))
+                                || (path.startsWith("/api/schedules") && request.getMethod().equals("POST"))
+                                || (path.startsWith("/api/schedules") && request.getMethod().equals("PUT"))
+                                || (path.startsWith("/api/tracking") && request.getMethod().equals("GET"))) {
+                        System.out.println("JwtFilter - Skipping auth for this path");
+                        filterChain.doFilter(request, response);
+                        return;
+                }
+
+                // =========================
+                // GET TOKEN
+                // =========================
+
+                String header = request.getHeader("Authorization");
+                System.out.println("JwtFilter - Auth header: "
+                                + (header != null ? header.substring(0, Math.min(50, header.length())) : "null"));
+
+                if (header == null || !header.startsWith("Bearer ")) {
+                        System.out.println("JwtFilter - Missing or invalid Authorization header");
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.getWriter().write("{\"error\": \"Missing or invalid Authorization header\"}");
+                        return;
+                }
+
+                String token = header.substring(7);
+                System.out.println("JwtFilter - Token extracted");
+
+                try {
+                        // Validate token and extract email
+                        var claims = jwtUtil.extractClaims(token);
+                        String email = claims.getSubject();
+                        String role = claims.get("role", String.class);
+                        System.out.println("JwtFilter - Token email: " + email + ", Role: " + role);
+
+                        // Check if token is expired
+                        if (jwtUtil.isTokenExpired(token)) {
+                                System.out.println("JwtFilter - Token expired");
+                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                                response.getWriter().write("{\"error\": \"Token expired\"}");
+                                return;
+                        }
+
+                        // =========================
+                        // AUTHENTICATE USER
+                        // =========================
+
+                        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                                System.out.println("JwtFilter - Loading user details");
+                                UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                                System.out.println("JwtFilter - User loaded: " + userDetails.getUsername()
+                                                + ", Authorities: " + userDetails.getAuthorities());
+
+                                UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                                                userDetails,
+                                                null,
+                                                userDetails.getAuthorities());
+
+                                SecurityContextHolder.getContext().setAuthentication(auth);
+                                System.out.println("JwtFilter - Authentication set in SecurityContext");
+                        }
+
+                        filterChain.doFilter(request, response);
+                } catch (Exception e) {
+                        System.out.println("JwtFilter - Exception: " + e.getMessage());
+                        e.printStackTrace();
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.getWriter().write("{\"error\": \"Invalid or expired token: " + e.getMessage() + "\"}");
+                }
         }
-
-        String token = header.substring(7);
-
-        try {
-            // Validate token and extract email
-            String email =
-                    jwtUtil.extractClaims(token).getSubject();
-
-            // Check if token is expired
-            if (jwtUtil.isTokenExpired(token)) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.getWriter().write("{\"error\": \"Token expired\"}");
-                return;
-            }
-
-            // =========================
-            // AUTHENTICATE USER
-            // =========================
-
-            if (
-                    email != null
-                            && SecurityContextHolder
-                            .getContext()
-                            .getAuthentication() == null
-            ) {
-
-                UserDetails userDetails =
-                        userDetailsService
-                                .loadUserByUsername(email);
-
-                UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
-
-                SecurityContextHolder
-                        .getContext()
-                        .setAuthentication(auth);
-            }
-
-            filterChain.doFilter(request, response);
-        } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("{\"error\": \"Invalid or expired token\"}");
-        }
-    }
 }

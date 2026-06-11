@@ -15,6 +15,9 @@ import java.util.Map;
 public class StatsController {
 
     @Autowired
+    private DriverRepository driverRepository;
+
+    @Autowired
     private TicketRepository ticketRepository;
 
     @Autowired
