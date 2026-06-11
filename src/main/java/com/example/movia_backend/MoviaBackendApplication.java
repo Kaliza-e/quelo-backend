@@ -12,3 +12,4 @@ public class MoviaBackendApplication {
         SpringApplication.run(MoviaBackendApplication.class, args);
     }
 }
+

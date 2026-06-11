@@ -29,7 +29,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/search/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/buses").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/routes").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/schedules").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/schedules/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/tracking/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/drivers/**").hasAnyRole("DRIVER", "ADMIN")
