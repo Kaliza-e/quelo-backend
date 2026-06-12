@@ -1,12 +1,16 @@
 package com.example.movia_backend.controllers;
 
+import com.example.movia_backend.dto.RouteSearchResponse;
 import com.example.movia_backend.models.Route;
 import com.example.movia_backend.service.RouteService;
+import com.example.movia_backend.service.SearchService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -15,6 +19,23 @@ public class RouteController {
 
     @Autowired
     private RouteService routeService;
+
+    @Autowired
+    private SearchService searchService;
+
+    @GetMapping("/search")
+    public List<RouteSearchResponse> searchRoutes(
+            @RequestParam(required = false) String origin,
+            @RequestParam(required = false) String destination,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            @RequestParam(required = false) LocalDate date,
+            @RequestParam(required = false) LocalTime time
+    ) {
+        String departure = origin != null ? origin : from;
+        String arrival = destination != null ? destination : to;
+        return searchService.searchRoutes(departure, arrival, date, time);
+    }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")

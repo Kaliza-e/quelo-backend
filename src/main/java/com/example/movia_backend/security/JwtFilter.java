@@ -39,6 +39,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 if (path.startsWith("/api/auth/")
                                 || path.startsWith("/swagger-ui/")
+                                || path.equals("/swagger-ui.html")
                                 || path.startsWith("/v3/api-docs")
                                 || path.startsWith("/api/search")
                                 || path.startsWith("/api/admin/") // TEMPORARY

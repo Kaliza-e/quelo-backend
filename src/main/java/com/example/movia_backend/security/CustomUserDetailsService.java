@@ -7,8 +7,6 @@ import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
-import java.util.Collections;
-
 @Service
 public class CustomUserDetailsService
                 implements UserDetailsService {
@@ -29,10 +27,6 @@ public class CustomUserDetailsService
            .orElseThrow(() -> new UsernameNotFoundException(
                                                                 "User not found")));
 
-                return new org.springframework.security.core.userdetails.User(
-                                user.getEmail(),
-                                user.getPassword(),
-                                Collections.singleton(
-                                                () -> "ROLE_" + user.getRole()));
+                return UserPrincipal.from(user);
         }
 }

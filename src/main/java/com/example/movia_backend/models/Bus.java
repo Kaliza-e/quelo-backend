@@ -72,5 +72,9 @@ public class Bus {
     public void setDriver(Driver driver) {
         this.driver = driver;
     }
+
+    public void setId(long id) {
+        this.id=id;
+    }
 }
 

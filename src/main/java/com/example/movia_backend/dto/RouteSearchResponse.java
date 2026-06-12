@@ -5,25 +5,20 @@ import java.time.LocalDateTime;
 public class RouteSearchResponse {
 
     private Long scheduleId;
-
+    private Long routeId;
     private String departureLocation;
-
     private String destinationLocation;
-
     private Double price;
-
     private String busPlateNumber;
-
     private String driverName;
-
     private Integer availableSeats;
-
     private LocalDateTime departureTime;
-
     private LocalDateTime arrivalTime;
+    private Integer busCapacity;
 
     public RouteSearchResponse(
             Long scheduleId,
+            Long routeId,
             String departureLocation,
             String destinationLocation,
             Double price,
@@ -31,10 +26,11 @@ public class RouteSearchResponse {
             String driverName,
             Integer availableSeats,
             LocalDateTime departureTime,
-            LocalDateTime arrivalTime
+            LocalDateTime arrivalTime,
+            Integer busCapacity
     ) {
-
         this.scheduleId = scheduleId;
+        this.routeId = routeId;
         this.departureLocation = departureLocation;
         this.destinationLocation = destinationLocation;
         this.price = price;
@@ -43,10 +39,15 @@ public class RouteSearchResponse {
         this.availableSeats = availableSeats;
         this.departureTime = departureTime;
         this.arrivalTime = arrivalTime;
+        this.busCapacity = busCapacity;
     }
 
     public Long getScheduleId() {
         return scheduleId;
+    }
+
+    public Long getRouteId() {
+        return routeId;
     }
 
     public String getDepartureLocation() {
@@ -79,5 +80,9 @@ public class RouteSearchResponse {
 
     public LocalDateTime getArrivalTime() {
         return arrivalTime;
+    }
+
+    public Integer getBusCapacity() {
+        return busCapacity;
     }
 }

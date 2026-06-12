@@ -1,6 +1,7 @@
 package com.example.movia_backend.controllers;
 
 import com.example.movia_backend.models.Driver;
+import com.example.movia_backend.models.Schedule;
 import com.example.movia_backend.service.DriverService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +19,16 @@ public class DriverController {
     @GetMapping
     public List<Driver> getAllDrivers() {
         return driverService.getAllDrivers();
+    }
+
+    @GetMapping("/user/{userId}/schedules")
+    public List<Schedule> getSchedulesByUserId(@PathVariable Long userId) {
+        return driverService.getSchedulesByUserId(userId);
+    }
+
+    @GetMapping("/{id}/schedules")
+    public List<Schedule> getSchedulesByDriverId(@PathVariable Long id) {
+        return driverService.getSchedulesByDriverId(id);
     }
 
     @GetMapping("/{id}")

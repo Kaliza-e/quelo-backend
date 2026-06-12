@@ -87,4 +87,7 @@ public class Route {
     public void setEstimatedDurationMinutes(Integer estimatedDurationMinutes) {
         this.estimatedDurationMinutes = estimatedDurationMinutes;
     }
+
+    public void setId(long l) {
+    }
 }

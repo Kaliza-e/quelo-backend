@@ -1,6 +1,7 @@
 package com.example.movia_backend.service;
 
 import com.example.movia_backend.dto.RouteSearchResponse;
+import com.example.movia_backend.models.Driver;
 import com.example.movia_backend.models.Schedule;
 import com.example.movia_backend.repository.ScheduleRepository;
 import com.example.movia_backend.repository.TicketRepository;
@@ -11,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-
 
 @Service
 public class SearchService {
@@ -27,14 +27,12 @@ public class SearchService {
         List<Schedule> schedules =
                 scheduleRepository.findByRoute_DepartureLocationAndRoute_DestinationLocation(from, to);
 
-        // Filter by date if provided
         if (date != null) {
             schedules = schedules.stream()
                     .filter(schedule -> schedule.getDepartureTime().toLocalDate().equals(date))
                     .toList();
         }
 
-        // Filter by time if provided
         if (time != null) {
             schedules = schedules.stream()
                     .filter(schedule -> !schedule.getDepartureTime().toLocalTime().isBefore(time))
@@ -44,35 +42,48 @@ public class SearchService {
         List<RouteSearchResponse> results = new ArrayList<>();
 
         for (Schedule schedule : schedules) {
+            if (schedule.getBus() == null || schedule.getRoute() == null) {
+                continue;
+            }
 
-            Integer bookedSeats =
-                    ticketRepository.countBySchedule(schedule);
+            long bookedSeats = ticketRepository.countActiveBySchedule(schedule);
+            Integer capacity = schedule.getBus().getCapacity();
+            Integer availableSeats = Math.max(0, capacity - (int) bookedSeats);
 
-            Integer capacity =
-                    schedule.getBus().getCapacity();
+            if (availableSeats <= 0) {
+                continue;
+            }
 
-            Integer availableSeats =
-                    capacity - bookedSeats;
+            String driverName = resolveDriverName(schedule);
 
-            RouteSearchResponse response =
-                    new RouteSearchResponse(
-                            schedule.getId(),
-                            schedule.getRoute().getDepartureLocation(),
-                            schedule.getRoute().getDestinationLocation(),
-                            schedule.getRoute().getPrice(),
-                            schedule.getBus().getPlateNumber(),
-                            schedule.getBus().getDriver().getFirstName()
-                                    + " "
-                                    + schedule.getBus().getDriver().getLastName(),
-                            availableSeats,
-                            schedule.getDepartureTime(),
-                            schedule.getArrivalTime()
-                    );
+            RouteSearchResponse response = new RouteSearchResponse(
+                    schedule.getId(),
+                    schedule.getRoute().getId(),
+                    schedule.getRoute().getDepartureLocation(),
+                    schedule.getRoute().getDestinationLocation(),
+                    schedule.getRoute().getPrice(),
+                    schedule.getBus().getPlateNumber(),
+                    driverName,
+                    availableSeats,
+                    schedule.getDepartureTime(),
+                    schedule.getArrivalTime(),
+                    schedule.getBus().getCapacity()
+            );
 
             results.add(response);
         }
 
         return results;
     }
-}
 
+    private String resolveDriverName(Schedule schedule) {
+        Driver driver = schedule.getDriver();
+        if (driver == null && schedule.getBus() != null) {
+            driver = schedule.getBus().getDriver();
+        }
+        if (driver == null) {
+            return "Unassigned";
+        }
+        return driver.getFirstName() + " " + driver.getLastName();
+    }
+}

@@ -36,7 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/schedules/**").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/schedules/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/tracking/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/admin/**").permitAll() // TEMPORARY: For debugging
                         .requestMatchers("/api/drivers/**").hasAnyRole("DRIVER", "ADMIN")
                         .requestMatchers("/api/passengers/**").hasAnyRole("PASSENGER", "ADMIN")

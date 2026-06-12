@@ -2,6 +2,7 @@ package com.example.movia_backend.controllers;
 
 import com.example.movia_backend.models.*;
 import com.example.movia_backend.repository.*;
+import com.example.movia_backend.service.TicketService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,6 +27,9 @@ public class AdminController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private TicketService ticketService;
 
     // ===================== BUSES =====================
 
@@ -107,5 +111,19 @@ public class AdminController {
     @GetMapping("/users")
     public List<User> getUsers() {
         return userRepository.findAll();
+    }
+
+    // ===================== BOOKINGS =====================
+
+    @GetMapping("/bookings")
+    public List<Ticket> getBookings() {
+        return ticketService.getAllTickets();
+    }
+
+    // ===================== DRIVERS =====================
+
+    @GetMapping("/drivers")
+    public List<Driver> getDrivers() {
+        return driverRepository.findAll();
     }
 }

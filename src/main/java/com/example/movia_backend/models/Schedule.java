@@ -14,6 +14,7 @@ public class Schedule {
 
     private LocalDateTime departureTime;
 
+
     private LocalDateTime arrivalTime;
 
     @ManyToOne
@@ -89,4 +90,7 @@ public class Schedule {
     public void setDriver(Driver driver) {
         this.driver = driver;
     }
+
+
+
 }
