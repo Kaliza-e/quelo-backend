@@ -7,10 +7,7 @@ import com.example.movia_backend.repository.ScheduleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -41,21 +38,15 @@ public class DriverService {
     public List<Schedule> getSchedulesByUserId(Long userId) {
         Optional<Driver> driver = driverRepository.findByUserId(userId);
         if (driver.isPresent()) {
-            return getSchedulesByDriverId(driver.get().getId());
+            // Self-registered driver: userId links to Driver record
+            return scheduleRepository.findByDriver_Id(driver.get().getId());
         }
-        return getSchedulesByDriverId(userId);
+        // Admin-created driver has no userId — return empty,
+        // they must be linked first via auth flow
+        return List.of();
     }
 
     public List<Schedule> getSchedulesByDriverId(Long driverId) {
-        Map<Long, Schedule> unique = new LinkedHashMap<>();
-
-        for (Schedule schedule : scheduleRepository.findByDriver_Id(driverId)) {
-            unique.put(schedule.getId(), schedule);
-        }
-        for (Schedule schedule : scheduleRepository.findByBus_Driver_Id(driverId)) {
-            unique.put(schedule.getId(), schedule);
-        }
-
-        return new ArrayList<>(unique.values());
+        return scheduleRepository.findByDriver_Id(driverId);
     }
 }

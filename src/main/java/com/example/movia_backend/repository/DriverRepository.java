@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface DriverRepository extends JpaRepository<Driver, Long> {
-
     Optional<Driver> findByUserId(Long userId);
+    // Used to auto-link admin-created drivers at login
+    Optional<Driver> findByPhoneNumberAndUserIdIsNull(String phoneNumber);
 }

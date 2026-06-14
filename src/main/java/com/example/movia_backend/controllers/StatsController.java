@@ -61,18 +61,31 @@ public class StatsController {
     @GetMapping("/driver/{driverId}")
     @PreAuthorize("hasAnyRole('DRIVER', 'ADMIN')")
     public Map<String, Object> getDriverStats(@PathVariable Long driverId) {
-        List<Schedule> schedules = scheduleRepository.findByBus_Driver_Id(driverId);
+        // First try to find driver by userId (self-registered)
+        // then fall back to direct driver id (admin-created)
+        List<Schedule> schedules;
+
+        java.util.Optional<Driver> driverByUserId = driverRepository.findByUserId(driverId);
+        if (driverByUserId.isPresent()) {
+            schedules = scheduleRepository.findByDriver_Id(driverByUserId.get().getId());
+        } else {
+            schedules = scheduleRepository.findByDriver_Id(driverId);
+        }
 
         long totalTrips = schedules.size();
         long todayTrips = schedules.stream()
                 .filter(s -> s.getDepartureTime() != null &&
                         s.getDepartureTime().toLocalDate().equals(java.time.LocalDate.now()))
                 .count();
+        long upcomingTrips = schedules.stream()
+                .filter(s -> s.getDepartureTime() != null &&
+                        s.getDepartureTime().isAfter(java.time.LocalDateTime.now()))
+                .count();
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalTrips", totalTrips);
         stats.put("todayTrips", todayTrips);
-        stats.put("upcomingTrips", totalTrips - todayTrips);
+        stats.put("upcomingTrips", upcomingTrips);
         stats.put("rating", 4.8);
         return stats;
     }
@@ -87,15 +100,14 @@ public class StatsController {
         long totalBuses = busRepository.count();
         long totalRoutes = routeRepository.count();
         long totalTickets = ticketRepository.count();
-        long totalBookings = totalTickets;
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalUsers", totalUsers);
         stats.put("totalDrivers", totalDrivers);
         stats.put("totalBuses", totalBuses);
         stats.put("totalRoutes", totalRoutes);
-        stats.put("bookings", totalBookings);
-        stats.put("revenue", totalBookings * 3000); // avg 3000 RWF per ticket
+        stats.put("bookings", totalTickets);
+        stats.put("revenue", totalTickets * 3000L); // avg 3000 RWF per ticket
         return stats;
     }
 }

@@ -32,30 +32,39 @@ public class ScheduleController {
     private DriverRepository driverRepository;
 
     @PostMapping
-    // @PreAuthorize("hasRole('ADMIN')") TEMPORARY BYPASS
-    public Schedule createSchedule(@RequestBody Schedule schedule) {
-        if (schedule.getBus() != null && schedule.getBus().getId() != null) {
-            Bus bus = busRepository.findById(schedule.getBus().getId())
-                    .orElseThrow(() -> new RuntimeException("Bus not found with id: " + schedule.getBus().getId()));
+    public Schedule createSchedule(@RequestBody Schedule scheduleRequest) {
+        // Always build a fresh Schedule so Hibernate never sees
+        // the raw deserialized transient entities from Jackson
+        Schedule schedule = new Schedule();
+        schedule.setDepartureTime(scheduleRequest.getDepartureTime());
+        schedule.setArrivalTime(scheduleRequest.getArrivalTime());
+
+        if (scheduleRequest.getBus() != null && scheduleRequest.getBus().getId() != null) {
+            Bus bus = busRepository.findById(scheduleRequest.getBus().getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Bus not found with id: " + scheduleRequest.getBus().getId()));
             schedule.setBus(bus);
         }
-        if (schedule.getRoute() != null && schedule.getRoute().getId() != null) {
-            Route route = routeRepository.findById(schedule.getRoute().getId())
-                    .orElseThrow(() -> new RuntimeException("Route not found with id: " + schedule.getRoute().getId()));
+
+        if (scheduleRequest.getRoute() != null && scheduleRequest.getRoute().getId() != null) {
+            Route route = routeRepository.findById(scheduleRequest.getRoute().getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Route not found with id: " + scheduleRequest.getRoute().getId()));
             schedule.setRoute(route);
         }
-        if (schedule.getDriver() != null && schedule.getDriver().getId() != null) {
-            Driver driver = driverRepository.findById(schedule.getDriver().getId())
-                    .orElseThrow(
-                            () -> new RuntimeException("Driver not found with id: " + schedule.getDriver().getId()));
+
+        if (scheduleRequest.getDriver() != null && scheduleRequest.getDriver().getId() != null) {
+            Driver driver = driverRepository.findById(scheduleRequest.getDriver().getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Driver not found with id: " + scheduleRequest.getDriver().getId()));
             schedule.setDriver(driver);
         }
+
         return scheduleService.saveSchedule(schedule);
     }
 
     @GetMapping
     public List<Schedule> getAllSchedules() {
-
         return scheduleService.getAllSchedules();
     }
 
@@ -70,28 +79,31 @@ public class ScheduleController {
     }
 
     @PutMapping("/{id}")
-    // @PreAuthorize("hasRole('ADMIN')") TEMPORARY BYPASS
-    public Schedule updateSchedule(@PathVariable Long id, @RequestBody Schedule schedule) {
+    public Schedule updateSchedule(@PathVariable Long id, @RequestBody Schedule scheduleRequest) {
         Schedule existing = scheduleService.getScheduleById(id)
-                .orElseThrow(() -> new RuntimeException("Schedule not found"));
+                .orElseThrow(() -> new RuntimeException("Schedule not found with id: " + id));
 
-        existing.setDepartureTime(schedule.getDepartureTime());
-        existing.setArrivalTime(schedule.getArrivalTime());
+        existing.setDepartureTime(scheduleRequest.getDepartureTime());
+        existing.setArrivalTime(scheduleRequest.getArrivalTime());
 
-        if (schedule.getBus() != null && schedule.getBus().getId() != null) {
-            Bus bus = busRepository.findById(schedule.getBus().getId())
-                    .orElseThrow(() -> new RuntimeException("Bus not found with id: " + schedule.getBus().getId()));
+        if (scheduleRequest.getBus() != null && scheduleRequest.getBus().getId() != null) {
+            Bus bus = busRepository.findById(scheduleRequest.getBus().getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Bus not found with id: " + scheduleRequest.getBus().getId()));
             existing.setBus(bus);
         }
-        if (schedule.getRoute() != null && schedule.getRoute().getId() != null) {
-            Route route = routeRepository.findById(schedule.getRoute().getId())
-                    .orElseThrow(() -> new RuntimeException("Route not found with id: " + schedule.getRoute().getId()));
+
+        if (scheduleRequest.getRoute() != null && scheduleRequest.getRoute().getId() != null) {
+            Route route = routeRepository.findById(scheduleRequest.getRoute().getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Route not found with id: " + scheduleRequest.getRoute().getId()));
             existing.setRoute(route);
         }
-        if (schedule.getDriver() != null && schedule.getDriver().getId() != null) {
-            Driver driver = driverRepository.findById(schedule.getDriver().getId())
-                    .orElseThrow(
-                            () -> new RuntimeException("Driver not found with id: " + schedule.getDriver().getId()));
+
+        if (scheduleRequest.getDriver() != null && scheduleRequest.getDriver().getId() != null) {
+            Driver driver = driverRepository.findById(scheduleRequest.getDriver().getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Driver not found with id: " + scheduleRequest.getDriver().getId()));
             existing.setDriver(driver);
         } else {
             existing.setDriver(null);
