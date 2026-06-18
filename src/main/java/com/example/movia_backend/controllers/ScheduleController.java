@@ -1,5 +1,7 @@
 package com.example.movia_backend.controllers;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.movia_backend.models.Schedule;
 import com.example.movia_backend.models.Bus;
 import com.example.movia_backend.models.Route;
@@ -31,10 +33,12 @@ public class ScheduleController {
     @Autowired
     private DriverRepository driverRepository;
 
+
+
+    @Transactional
     @PostMapping
     public Schedule createSchedule(@RequestBody Schedule scheduleRequest) {
-        // Always build a fresh Schedule so Hibernate never sees
-        // the raw deserialized transient entities from Jackson
+      
         Schedule schedule = new Schedule();
         schedule.setDepartureTime(scheduleRequest.getDepartureTime());
         schedule.setArrivalTime(scheduleRequest.getArrivalTime());
@@ -58,6 +62,8 @@ public class ScheduleController {
                     .orElseThrow(() -> new RuntimeException(
                             "Driver not found with id: " + scheduleRequest.getDriver().getId()));
             schedule.setDriver(driver);
+        } else {
+            schedule.setDriver(null);
         }
 
         return scheduleService.saveSchedule(schedule);

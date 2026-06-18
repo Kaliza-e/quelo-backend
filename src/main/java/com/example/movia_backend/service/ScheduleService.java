@@ -26,7 +26,7 @@ public class ScheduleService {
     }
 
     public List<Schedule> getAllSchedules() {
-        return scheduleRepository.findAll();
+        return scheduleRepository.getSchedulesOrdered();
     }
 
     public List<Schedule> getSchedulesByRoute(Long routeId) {
