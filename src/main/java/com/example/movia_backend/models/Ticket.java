@@ -40,6 +40,19 @@ public class Ticket {
     @Column(columnDefinition = "TEXT")
     private String qrCode;
 
+    @Enumerated(EnumType.STRING)
+    private BookingSource bookingSource;
+
+    private Double fare;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus paymentStatus;
+
+    private String transactionId;
+
+    @Enumerated(EnumType.STRING)
+    private TicketStatus status;
+
     public Ticket() {
 
         this.ticketCode =
@@ -123,5 +136,45 @@ public class Ticket {
 
     public void setQrCode(String qrCode) {
         this.qrCode = qrCode;
+    }
+
+    public BookingSource getBookingSource() {
+        return bookingSource;
+    }
+
+    public void setBookingSource(BookingSource bookingSource) {
+        this.bookingSource = bookingSource;
+    }
+
+    public Double getFare() {
+        return fare;
+    }
+
+    public void setFare(Double fare) {
+        this.fare = fare;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public String getTransactionId() {
+        return transactionId;
+    }
+
+    public void setTransactionId(String transactionId) {
+        this.transactionId = transactionId;
+    }
+
+    public TicketStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(TicketStatus status) {
+        this.status = status;
     }
 }

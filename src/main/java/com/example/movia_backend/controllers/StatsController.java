@@ -2,7 +2,13 @@ package com.example.movia_backend.controllers;
 
 import com.example.movia_backend.models.*;
 import com.example.movia_backend.repository.*;
+import com.example.movia_backend.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +37,40 @@ public class StatsController {
 
     @Autowired
     private RouteRepository routeRepository;
+
+    @Autowired
+    private ReportService reportService;
+
+    // ===================== REPORTING STATS =====================
+
+    @GetMapping("/reports/daily")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Resource> getDailyReport() {
+        String csv = reportService.generateDailyReport();
+        return generateCsvResponse(csv, "daily_report.csv");
+    }
+
+    @GetMapping("/reports/weekly")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Resource> getWeeklyReport() {
+        String csv = reportService.generateWeeklyReport();
+        return generateCsvResponse(csv, "weekly_report.csv");
+    }
+
+    @GetMapping("/reports/monthly")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Resource> getMonthlyReport() {
+        String csv = reportService.generateMonthlyReport();
+        return generateCsvResponse(csv, "monthly_report.csv");
+    }
+
+    private ResponseEntity<Resource> generateCsvResponse(String csvContent, String filename) {
+        ByteArrayResource resource = new ByteArrayResource(csvContent.getBytes());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename)
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(resource);
+    }
 
     // ===================== PASSENGER STATS =====================
 

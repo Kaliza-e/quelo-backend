@@ -1,0 +1,1 @@
+Your ticket {ticketCode} is confirmed. Journey: {routeName} on {date}. Seats: {seatNumber}. Thank you for choosing Movia!

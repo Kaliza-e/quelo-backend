@@ -6,6 +6,9 @@ import com.example.movia_backend.exception.ResourceNotFoundException;
 import com.example.movia_backend.models.Schedule;
 import com.example.movia_backend.models.Ticket;
 import com.example.movia_backend.models.User;
+import com.example.movia_backend.models.BookingSource;
+import com.example.movia_backend.models.PaymentStatus;
+import com.example.movia_backend.models.TicketStatus;
 import com.example.movia_backend.repository.ScheduleRepository;
 import com.example.movia_backend.repository.TicketRepository;
 import com.example.movia_backend.repository.UserRepository;
@@ -81,6 +84,10 @@ public class TicketService {
         ticket.setBookingTime(LocalDateTime.now());
         ticket.setAmountPaid(schedule.getRoute().getPrice());
         ticket.setBookingStatus("CONFIRMED");
+        ticket.setBookingSource(BookingSource.WEB); // Default to WEB if not set otherwise
+        ticket.setFare(schedule.getRoute().getPrice());
+        ticket.setPaymentStatus(PaymentStatus.PENDING);
+        ticket.setStatus(TicketStatus.CONFIRMED);
 
         Ticket savedTicket = ticketRepository.save(ticket);
 
@@ -89,12 +96,17 @@ public class TicketService {
         savedTicket.setQrCode(qrCode);
         ticketRepository.save(savedTicket);
 
-        smsService.sendSms(
-                passenger.getPhoneNumber(),
-                "Ticket confirmed!\n" +
-                        "Seat: " + request.getSeatNumber() +
-                        "\nBus: " + schedule.getBus().getPlateNumber()
-        );
+        java.util.Map<String, String> placeholders = new java.util.HashMap<>();
+        placeholders.put("ticketCode", savedTicket.getTicketCode());
+        if (schedule.getRoute() != null) {
+            placeholders.put("routeName", schedule.getRoute().getDepartureLocation() + "-" + schedule.getRoute().getDestinationLocation());
+        } else {
+            placeholders.put("routeName", "N/A");
+        }
+        placeholders.put("date", schedule.getDepartureTime() != null ? schedule.getDepartureTime().toString() : "N/A");
+        placeholders.put("seatNumber", String.valueOf(request.getSeatNumber()));
+        
+        smsService.sendTemplatedSms(passenger.getPhoneNumber(), "booking_confirmation", placeholders);
 
         return savedTicket;
     }
@@ -131,7 +143,12 @@ public class TicketService {
         }
 
         ticket.setBookingStatus("CANCELLED");
+        ticket.setStatus(TicketStatus.CANCELLED);
         ticket.setSeatNumber(null);
         ticketRepository.save(ticket);
+        
+        java.util.Map<String, String> placeholders = new java.util.HashMap<>();
+        placeholders.put("ticketCode", ticket.getTicketCode());
+        smsService.sendTemplatedSms(ticket.getPassenger().getPhoneNumber(), "cancellation", placeholders);
     }
 }

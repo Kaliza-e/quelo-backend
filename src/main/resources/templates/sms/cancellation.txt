@@ -1,0 +1,1 @@
+Your ticket {ticketCode} has been cancelled. If this was a mistake, please re-book.

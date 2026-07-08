@@ -29,6 +29,13 @@ public class Schedule {
     @JoinColumn(name = "driver_id")
     private Driver driver;
 
+    private Integer totalSeats;
+    private Integer availableSeats;
+    private Double fare;
+    
+    @Enumerated(EnumType.STRING)
+    private ScheduleStatus status;
+
     public Schedule() {
     }
 
@@ -91,6 +98,35 @@ public class Schedule {
         this.driver = driver;
     }
 
+    public Integer getTotalSeats() {
+        return totalSeats;
+    }
 
+    public void setTotalSeats(Integer totalSeats) {
+        this.totalSeats = totalSeats;
+    }
 
+    public Integer getAvailableSeats() {
+        return availableSeats;
+    }
+
+    public void setAvailableSeats(Integer availableSeats) {
+        this.availableSeats = availableSeats;
+    }
+
+    public Double getFare() {
+        return fare;
+    }
+
+    public void setFare(Double fare) {
+        this.fare = fare;
+    }
+
+    public ScheduleStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ScheduleStatus status) {
+        this.status = status;
+    }
 }

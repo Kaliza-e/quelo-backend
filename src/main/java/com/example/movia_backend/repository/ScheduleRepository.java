@@ -7,6 +7,9 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 
 public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
 
@@ -38,4 +41,10 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             AND booking_status IN ('CONFIRMED', 'PAID')
             """, nativeQuery = true)
     List<Integer> findBookedSeatsByScheduleId(@Param("scheduleId") Long scheduleId);
+
+    List<Schedule> findByAvailableSeatsGreaterThan(Integer availableSeats);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM Schedule s WHERE s.id = :id")
+    Optional<Schedule> findByIdWithPessimisticWriteLock(@Param("id") Long id);
 }

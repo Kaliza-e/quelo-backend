@@ -6,6 +6,7 @@ import com.example.movia_backend.repository.BusRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,5 +44,19 @@ public class ScheduleService {
 
     public List<Integer> getBookedSeats(Long scheduleId) {
         return scheduleRepository.findBookedSeatsByScheduleId(scheduleId);
+    }
+
+    @Transactional
+    public boolean decrementAvailableSeats(Long scheduleId, int seatsToBook) {
+        Optional<Schedule> optSchedule = scheduleRepository.findByIdWithPessimisticWriteLock(scheduleId);
+        if (optSchedule.isPresent()) {
+            Schedule schedule = optSchedule.get();
+            if (schedule.getAvailableSeats() != null && schedule.getAvailableSeats() >= seatsToBook) {
+                schedule.setAvailableSeats(schedule.getAvailableSeats() - seatsToBook);
+                scheduleRepository.save(schedule);
+                return true;
+            }
+        }
+        return false;
     }
 }
