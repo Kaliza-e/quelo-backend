@@ -15,6 +15,9 @@ public class RouteSearchResponse {
     private LocalDateTime departureTime;
     private LocalDateTime arrivalTime;
     private Integer busCapacity;
+    private String busCompanyName;
+    private String busType;
+    private Long busCompanyId;
 
     public RouteSearchResponse(
             Long scheduleId,
@@ -27,7 +30,10 @@ public class RouteSearchResponse {
             Integer availableSeats,
             LocalDateTime departureTime,
             LocalDateTime arrivalTime,
-            Integer busCapacity
+            Integer busCapacity,
+            String busCompanyName,
+            String busType,
+            Long busCompanyId
     ) {
         this.scheduleId = scheduleId;
         this.routeId = routeId;
@@ -40,6 +46,9 @@ public class RouteSearchResponse {
         this.departureTime = departureTime;
         this.arrivalTime = arrivalTime;
         this.busCapacity = busCapacity;
+        this.busCompanyName = busCompanyName;
+        this.busType = busType;
+        this.busCompanyId = busCompanyId;
     }
 
     public Long getScheduleId() {
@@ -84,5 +93,17 @@ public class RouteSearchResponse {
 
     public Integer getBusCapacity() {
         return busCapacity;
+    }
+
+    public String getBusCompanyName() {
+        return busCompanyName;
+    }
+
+    public String getBusType() {
+        return busType;
+    }
+
+    public Long getBusCompanyId() {
+        return busCompanyId;
     }
 }

@@ -37,6 +37,18 @@ public class RouteController {
         return searchService.searchRoutes(departure, arrival, date, time);
     }
 
+    @GetMapping("/grouped")
+    public List<com.example.movia_backend.dto.RouteBusGroupResponse> getGroupedRoutes(
+            @RequestParam(required = false) String origin,
+            @RequestParam(required = false) String destination,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to
+    ) {
+        String departure = origin != null ? origin : from;
+        String arrival = destination != null ? destination : to;
+        return searchService.getRoutesGroupedByBusCompanies(departure, arrival);
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public Route createRoute(@RequestBody Route route) {

@@ -78,4 +78,47 @@ public class AuthService {
                                 savedUser.getEmail(),
                                 savedUser.getRole().name());
         }
+
+        public LoginResponse googleLogin(String idTokenString) {
+                try {
+                        com.google.api.client.http.HttpTransport transport = new com.google.api.client.http.javanet.NetHttpTransport();
+                        com.google.api.client.json.JsonFactory jsonFactory = new com.google.api.client.json.gson.GsonFactory();
+                        
+                        // Replace with actual Client ID or inject from properties
+                        String clientId = "YOUR_CLIENT_ID.apps.googleusercontent.com"; 
+                        
+                        com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier verifier = 
+                                new com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier.Builder(transport, jsonFactory)
+                                .setAudience(java.util.Collections.singletonList(clientId))
+                                .build();
+
+                        com.google.api.client.googleapis.auth.oauth2.GoogleIdToken idToken = verifier.verify(idTokenString);
+                        
+                        if (idToken != null) {
+                                com.google.api.client.googleapis.auth.oauth2.GoogleIdToken.Payload payload = idToken.getPayload();
+                                String email = payload.getEmail();
+                                
+                                User user = userRepository.findByEmail(email).orElse(null);
+                                if (user == null) {
+                                        // Auto-register
+                                        user = new User();
+                                        user.setEmail(email);
+                                        user.setFirstName((String) payload.get("given_name"));
+                                        user.setLastName((String) payload.get("family_name"));
+                                        user.setUsername(email);
+                                        // Random password for google users
+                                        user.setPassword(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));
+                                        user.setRole(com.example.movia_backend.models.Role.PASSENGER);
+                                        user = userRepository.save(user);
+                                }
+                                
+                                String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
+                                return new LoginResponse(token, user.getRole().name(), user);
+                        } else {
+                                throw new RuntimeException("Invalid ID token.");
+                        }
+                } catch (Exception e) {
+                        throw new RuntimeException("Failed to verify Google token: " + e.getMessage());
+                }
+        }
 }

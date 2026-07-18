@@ -1,5 +1,6 @@
 package com.example.movia_backend.controllers;
 
+import com.example.movia_backend.dto.RouteBusGroupResponse;
 import com.example.movia_backend.dto.RouteSearchResponse;
 import com.example.movia_backend.service.SearchService;
 
@@ -32,5 +33,13 @@ public class SearchController {
                 date,
                 time
         );
+    }
+
+    @GetMapping("/grouped")
+    public List<RouteBusGroupResponse> getRoutesGroupedByBusCompanies(
+            @RequestParam String from,
+            @RequestParam String to
+    ) {
+        return searchService.getRoutesGroupedByBusCompanies(from, to);
     }
 }

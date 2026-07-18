@@ -26,6 +26,10 @@ public class User {
 
     private String phoneNumber;
 
+    @ManyToOne
+    @JoinColumn(name = "bus_company_id", nullable = true)
+    private BusCompany busCompany;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 
@@ -91,6 +95,14 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public BusCompany getBusCompany() {
+        return busCompany;
+    }
+
+    public void setBusCompany(BusCompany busCompany) {
+        this.busCompany = busCompany;
     }
 
     // GETTERS & SETTERS

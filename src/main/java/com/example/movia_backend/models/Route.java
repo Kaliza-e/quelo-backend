@@ -20,6 +20,10 @@ public class Route {
 
     private Integer estimatedDurationMinutes;
 
+    @ManyToOne
+    @JoinColumn(name = "bus_company_id")
+    private BusCompany busCompany;
+
     public Route() {
     }
 
@@ -89,5 +93,13 @@ public class Route {
     }
 
     public void setId(long l) {
+    }
+
+    public BusCompany getBusCompany() {
+        return busCompany;
+    }
+
+    public void setBusCompany(BusCompany busCompany) {
+        this.busCompany = busCompany;
     }
 }

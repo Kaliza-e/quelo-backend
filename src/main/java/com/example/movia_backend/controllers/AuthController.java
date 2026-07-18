@@ -63,6 +63,11 @@ public class AuthController {
 
         return response;
     }
+    
+    @PostMapping("/google-login")
+    public LoginResponse googleLogin(@RequestBody com.example.movia_backend.dto.GoogleLoginRequest request) {
+        return authService.googleLogin(request.getIdToken());
+    }
 
     @GetMapping("/me")
     public User me(Authentication authentication) {

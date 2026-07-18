@@ -1,8 +1,6 @@
 package com.example.movia_backend.service;
 
 import com.example.movia_backend.dto.BookingRequest;
-import com.example.movia_backend.exception.BookingException;
-import com.example.movia_backend.exception.ResourceNotFoundException;
 import com.example.movia_backend.models.Schedule;
 import com.example.movia_backend.models.Ticket;
 import com.example.movia_backend.models.User;
@@ -12,6 +10,8 @@ import com.example.movia_backend.models.TicketStatus;
 import com.example.movia_backend.repository.ScheduleRepository;
 import com.example.movia_backend.repository.TicketRepository;
 import com.example.movia_backend.repository.UserRepository;
+import com.example.movia_backend.exception.BookingException;
+import com.example.movia_backend.exception.ResourceNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

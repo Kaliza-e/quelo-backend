@@ -22,6 +22,10 @@ public class Driver  {
 
     private String nationalId;
 
+    @ManyToOne
+    @JoinColumn(name = "bus_company_id")
+    private BusCompany busCompany;
+
     public Driver() {}
 
     public Driver(Long id, String firstName, String lastName, String phoneNumber, String licenseNumber, String nationalId) {
@@ -81,6 +85,14 @@ public class Driver  {
 
     public void setNationalId(String nationalId) {
         this.nationalId = nationalId;
+    }
+
+    public BusCompany getBusCompany() {
+        return busCompany;
+    }
+
+    public void setBusCompany(BusCompany busCompany) {
+        this.busCompany = busCompany;
     }
 
 }

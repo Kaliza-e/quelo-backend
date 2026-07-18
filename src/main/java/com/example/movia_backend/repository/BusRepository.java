@@ -11,4 +11,8 @@ public interface BusRepository
     List<Bus> findByCapacityGreaterThan(
             Integer capacity
     );
+    
+    boolean existsByDriverId(Long driverId);
+    
+    List<Bus> findByBusCompanyId(Long busCompanyId);
 }

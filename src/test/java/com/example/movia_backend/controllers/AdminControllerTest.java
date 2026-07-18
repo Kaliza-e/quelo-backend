@@ -182,5 +182,5 @@ class AdminControllerTest {
         verify(routeRepository).findById(1L);
         verify(driverRepository).findById(1L);
         verify(scheduleRepository).save(schedule);
-    };
+    }
 }

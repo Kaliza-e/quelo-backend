@@ -43,6 +43,12 @@ public class DriverController {
         return driverService.saveDriver(driver);
     }
 
+    @PostMapping("/register-with-credentials")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Driver registerDriverWithCredentials(@RequestBody Driver driver, @RequestParam Long busCompanyId) {
+        return driverService.registerDriverWithCredentials(driver, busCompanyId);
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public Driver updateDriver(@PathVariable Long id, @RequestBody Driver driver) {

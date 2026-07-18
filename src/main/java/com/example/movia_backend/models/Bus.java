@@ -21,6 +21,12 @@ public class Bus {
     @JoinColumn(name = "driver_id")
     private Driver driver;
 
+    @ManyToOne
+    @JoinColumn(name = "bus_company_id")
+    private BusCompany busCompany;
+
+    private String busType;
+
     public Bus() {
     }
 
@@ -75,6 +81,22 @@ public class Bus {
 
     public void setId(long id) {
         this.id=id;
+    }
+
+    public BusCompany getBusCompany() {
+        return busCompany;
+    }
+
+    public void setBusCompany(BusCompany busCompany) {
+        this.busCompany = busCompany;
+    }
+
+    public String getBusType() {
+        return busType;
+    }
+
+    public void setBusType(String busType) {
+        this.busType = busType;
     }
 }
 

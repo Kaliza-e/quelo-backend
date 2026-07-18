@@ -41,7 +41,8 @@ public class NotificationScheduler {
 
         notificationService.createNotification(
             booking.getPassenger(),
-            message
+            message,
+            "REMINDER"
         );
     },
     Timestamp.valueOf(reminderTime)
