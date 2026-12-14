@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id             BigInt          @id @default(autoincrement())
+  email          String?         @unique @db.VarChar(255)
+  first_name     String?         @db.VarChar(255)
+  last_name      String?         @db.VarChar(255)
+  password       String?         @db.VarChar(255)
+  phone_number   String?         @db.VarChar(255)
+  role           String?         @db.VarChar(255)
+  username       String?         @unique @db.VarChar(255)
+  avatar_url     String?         @db.VarChar(500)
+  bus_company_id BigInt?
+  notifications  notifications[]
+}
+
+model quelo_institutions {
+  id            BigInt    @id @default(autoincrement())
+  address       String?   @db.VarChar(255)
+  approved_at   DateTime? @db.Timestamp(6)
+  category      String?   @db.VarChar(255)
+  city          String?   @db.VarChar(255)
+  contact_email String?   @db.VarChar(255)
+  contact_phone String?   @db.VarChar(255)
+  country       String?   @db.VarChar(255)
+  created_at    DateTime? @db.Timestamp(6)
+  description   String?   @db.VarChar(1000)
+  image_url     String?   @db.VarChar(500)
+  name          String    @db.VarChar(255)
+  owner_user_id BigInt?
+  status        String    @db.VarChar(255)
+}
+
+model quelo_branches {
+  id             BigInt  @id @default(autoincrement())
+  active         Boolean
+  address        String? @db.VarChar(255)
+  institution_id BigInt
+  name           String  @db.VarChar(255)
+  opening_hours  String? @db.VarChar(255)
+}
+
+model quelo_queue_services {
+  id                  BigInt  @id @default(autoincrement())
+  active              Boolean
+  avg_service_minutes Int
+  branch_id           BigInt?
+  code_prefix         String  @db.VarChar(255)
+  description         String? @db.VarChar(255)
+  institution_id      BigInt
+  name                String  @db.VarChar(255)
+}
+
+model quelo_queue_tickets {
+  id                     BigInt    @id @default(autoincrement())
+  branch_id              BigInt?
+  branch_name            String?   @db.VarChar(255)
+  called_at              DateTime? @db.Timestamp(6)
+  completed_at           DateTime? @db.Timestamp(6)
+  counter_name           String?   @db.VarChar(255)
+  created_at             DateTime? @db.Timestamp(6)
+  estimated_wait_minutes Int
+  institution_id         BigInt
+  institution_name       String?   @db.VarChar(255)
+  join_mode              String?   @db.VarChar(255)
+  queue_position         Int
+  service_id             BigInt
+  service_name           String?   @db.VarChar(255)
+  status                 String    @db.VarChar(255)
+  ticket_number          String    @db.VarChar(255)
+  user_id                BigInt?
+  user_name              String?   @db.VarChar(255)
+}
+
+model quelo_lost_found_items {
+  id               BigInt                    @id @default(autoincrement())
+  category         String?                   @db.VarChar(255)
+  created_at       DateTime?                 @db.Timestamp(6)
+  date_occurred    String?                   @db.VarChar(255)
+  description      String?                   @db.VarChar(1500)
+  image_url        String?                   @db.VarChar(500)
+  institution_id   BigInt?
+  institution_name String?                   @db.VarChar(255)
+  location         String?                   @db.VarChar(255)
+  reporter_name    String?                   @db.VarChar(255)
+  reporter_user_id BigInt?
+  status           String                    @db.VarChar(255)
+  title            String                    @db.VarChar(255)
+  type             String                    @db.VarChar(255)
+  images           quelo_lost_found_images[]
+}
+
+model quelo_lost_found_images {
+  id         BigInt                 @id @default(autoincrement())
+  item_id    BigInt
+  url        String                 @db.VarChar(500)
+  sort_order Int                    @default(0)
+  created_at DateTime               @default(now()) @db.Timestamp(6)
+  item       quelo_lost_found_items @relation(fields: [item_id], references: [id], onDelete: Cascade)
+}
+
+model quelo_ownership_claims {
+  id                BigInt    @id @default(autoincrement())
+  claimant_email    String?   @db.VarChar(255)
+  claimant_name     String?   @db.VarChar(255)
+  claimant_phone    String?   @db.VarChar(255)
+  claimant_user_id  BigInt?
+  created_at        DateTime? @db.Timestamp(6)
+  identifying_marks String?   @db.VarChar(1000)
+  institution_id    BigInt?
+  item_id           BigInt
+  item_title        String?   @db.VarChar(255)
+  proof_details     String?   @db.VarChar(1500)
+  review_notes      String?   @db.VarChar(255)
+  reviewed_at       DateTime? @db.Timestamp(6)
+  status            String    @db.VarChar(255)
+}
+
+model quelo_audit_logs {
+  id          BigInt    @id @default(autoincrement())
+  action      String?   @db.VarChar(255)
+  actor_email String?   @db.VarChar(255)
+  actor_role  String?   @db.VarChar(255)
+  details     String?   @db.VarChar(1000)
+  target_id   String?   @db.VarChar(255)
+  target_type String?   @db.VarChar(255)
+  timestamp   DateTime? @db.Timestamp(6)
+}
+
+model buses {
+  id             BigInt     @id @default(autoincrement())
+  bus_type       String?    @db.VarChar(255)
+  capacity       Int?
+  plate_number   String?    @unique @db.VarChar(255)
+  status         String?    @db.VarChar(255)
+  bus_company_id BigInt?
+  driver_id      BigInt?
+  tracking       tracking[]
+}
+
+model tracking {
+  id        BigInt    @id @default(autoincrement())
+  latitude  Float?
+  longitude Float?
+  timestamp DateTime? @db.Timestamp(6)
+  bus_id    BigInt?
+  bus       buses?    @relation(fields: [bus_id], references: [id])
+}
+
+model notifications {
+  id         BigInt    @id @default(autoincrement())
+  created_at DateTime? @db.Timestamp(6)
+  is_read    Boolean
+  message    String?   @db.VarChar(255)
+  type       String?   @db.VarChar(255)
+  user_id    BigInt?
+  user       users?    @relation(fields: [user_id], references: [id])
+}
